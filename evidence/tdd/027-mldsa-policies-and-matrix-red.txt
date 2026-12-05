@@ -1,0 +1,53 @@
+command: make test
+timestamp: 2026-12-05T07:14:06Z
+python3 -m unittest discover -s tests
+..............................FE..........................................................................
+======================================================================
+ERROR: test_mldsa_policies_load (test_matrix.RealMatrixTests.test_mldsa_policies_load)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/gavinj/pqc-interop-lab/src/pqc_check/policy.py", line 46, in load_policy
+    document = json.loads(source.read_text(encoding="utf-8"))
+                          ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+  File "/home/gavinj/.hermes/tools/python-3.14.9+20261021-linux-x64/lib/python3.14/pathlib/__init__.py", line 787, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/gavinj/.hermes/tools/python-3.14.9+20261021-linux-x64/lib/python3.14/pathlib/__init__.py", line 771, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/home/gavinj/pqc-interop-lab/policies/mldsa44-required-tls.json'
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/gavinj/pqc-interop-lab/tests/test_matrix.py", line 133, in test_mldsa_policies_load
+    policy = load_policy(
+        self.REPO / "policies" / f"mldsa{level}-required-tls.json")
+  File "/home/gavinj/pqc-interop-lab/src/pqc_check/policy.py", line 48, in load_policy
+    raise PolicyError(f"cannot read policy {source}: {error}") from error
+pqc_check.policy.PolicyError: cannot read policy /home/gavinj/pqc-interop-lab/policies/mldsa44-required-tls.json: [Errno 2] No such file or directory: '/home/gavinj/pqc-interop-lab/policies/mldsa44-required-tls.json'
+
+======================================================================
+FAIL: test_mldsa_authentication_cases_present (test_matrix.RealMatrixTests.test_mldsa_authentication_cases_present)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/gavinj/pqc-interop-lab/tests/test_matrix.py", line 128, in test_mldsa_authentication_cases_present
+    self.assertEqual(expected, case_ids & expected)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Items in the first set but not the second:
+'tls-apache-mldsa65-mixed-u2604'
+'tls-nginx-mldsa87-pure-u2604'
+'tls-apache-mldsa65-pure-u2604'
+'tls-nginx-mldsa65-classical-sigalgs-u2604'
+'tls-nginx-mldsa65-mixed-u2604'
+'tls-nginx-mldsa44-pure-u2604'
+'tls-nginx-mldsa65-mixed-legacy-u2204'
+'tls-nginx-mldsa65-pure-legacy-u2204'
+'tls-nginx-mldsa65-pure-u2604'
+
+----------------------------------------------------------------------
+Ran 106 tests in 0.085s
+
+FAILED (failures=1, errors=1)
+make: *** [Makefile:17: test] Error 1
+exit=2

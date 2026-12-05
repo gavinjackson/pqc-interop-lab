@@ -98,3 +98,39 @@ class ExpectedAlertTests(unittest.TestCase):
         with self.assertRaisesRegex(MatrixError, "expected_alert"):
             load_matrix(write_tmp(document([
                 valid_case(expected="success", expected_alert="handshake_failure")])))
+
+
+class RealMatrixTests(unittest.TestCase):
+    """The shipped matrix.json and policies/ must stay consistent."""
+
+    REPO = Path(__file__).resolve().parent.parent
+
+    def test_shipped_matrix_loads_and_references_existing_policies(self):
+        from pqc_check.policy import load_policy
+        matrix = load_matrix(self.REPO / "matrix" / "matrix.json")
+        for case in matrix.cases:
+            load_policy(self.REPO / "policies" / f"{case.policy}.json")
+
+    def test_mldsa_authentication_cases_present(self):
+        matrix = load_matrix(self.REPO / "matrix" / "matrix.json")
+        case_ids = {case.case_id for case in matrix.cases}
+        expected = {
+            "tls-nginx-mldsa44-pure-u2604",
+            "tls-nginx-mldsa65-pure-u2604",
+            "tls-nginx-mldsa87-pure-u2604",
+            "tls-nginx-mldsa65-mixed-u2604",
+            "tls-nginx-mldsa65-pure-legacy-u2204",
+            "tls-nginx-mldsa65-mixed-legacy-u2204",
+            "tls-nginx-mldsa65-classical-sigalgs-u2604",
+            "tls-apache-mldsa65-pure-u2604",
+            "tls-apache-mldsa65-mixed-u2604",
+        }
+        self.assertEqual(expected, case_ids & expected)
+
+    def test_mldsa_policies_load(self):
+        from pqc_check.policy import load_policy
+        for level in ("44", "65", "87"):
+            policy = load_policy(
+                self.REPO / "policies" / f"mldsa{level}-required-tls.json")
+            self.assertEqual([f"ML-DSA-{level}"],
+                             policy.authentication["any_of"])

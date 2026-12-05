@@ -37,7 +37,7 @@ _REJECTION_PATTERNS = (
     "unexpected eof while reading",  # TCP close without alert (evidence/spike/)
 )
 
-_OPENSSL_ALERT = re.compile(r"(?:ssl/tls|tlsv1) alert ([a-z ]+?)[:(]")
+_OPENSSL_ALERT = re.compile(r"(?:ssl/tls|tlsv1|sslv3) alert ([a-z ]+?)[:(]")
 _CURL_ALERT = re.compile(r"TLS alert, ([a-z ]+?) \(")
 _TCP_CLOSE = "unexpected eof while reading"
 
@@ -78,6 +78,19 @@ _S_CLIENT_NEW = re.compile(r"^New, (TLSv[\d.]+|SSLv3), Cipher is (\S+)", re.MULT
 _S_CLIENT_TEMP_KEY = re.compile(
     r"^(?:Server|Peer) Temp Key: ([A-Za-z0-9-]+),", re.MULTILINE)
 _S_CLIENT_SIG = re.compile(r"Signature Algorithm: (\S+)")
+_S_CLIENT_PEER_SIG = re.compile(r"^Peer signature type: (\S+)", re.MULTILINE)
+
+# OpenSSL prints ML-DSA peer signature types as "mldsa44" etc.; the algorithm
+# names (as in `openssl list -signature-algorithms`) are "ML-DSA-44" etc.
+_MLDSA_NAMES = {
+    "mldsa44": "ML-DSA-44",
+    "mldsa65": "ML-DSA-65",
+    "mldsa87": "ML-DSA-87",
+}
+
+
+def _normalise_auth(value: str) -> str:
+    return _MLDSA_NAMES.get(value.lower(), value)
 
 
 def parse_s_client(text: str) -> ProbeResult:
@@ -103,10 +116,19 @@ def parse_s_client(text: str) -> ProbeResult:
         if temp_key is not None:
             group = temp_key.group(1)
 
+    # TLS-level authentication is the leaf key's signature over the
+    # handshake, printed as "Peer signature type" (OpenSSL 3.0 and 3.5).
+    # The certificate "Signature Algorithm" line is only the issuer's
+    # signature over the cert - for a mixed chain (PQ leaf, classical root)
+    # it names the wrong algorithm, so it is a fallback only.
     auth = None
-    sig = _S_CLIENT_SIG.search(text)
-    if sig is not None:
-        auth = sig.group(1)
+    peer_sig = _S_CLIENT_PEER_SIG.search(text)
+    if peer_sig is not None:
+        auth = _normalise_auth(peer_sig.group(1))
+    else:
+        sig = _S_CLIENT_SIG.search(text)
+        if sig is not None:
+            auth = _normalise_auth(sig.group(1))
 
     return ProbeResult(classification="success", key_exchange=group,
                        authentication=auth, protocol=protocol, cipher=cipher,

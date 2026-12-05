@@ -1,0 +1,64 @@
+command: make test
+timestamp: 2026-12-05T07:10:35Z
+python3 -m unittest discover -s tests
+..........................................................FFFFFF.....................................
+======================================================================
+FAIL: test_legacy_sslv3_alert_line_is_parsed (test_probes.MldsaAuthenticationTests.test_legacy_sslv3_alert_line_is_parsed)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/gavinj/pqc-interop-lab/tests/test_probes.py", line 177, in test_legacy_sslv3_alert_line_is_parsed
+    self.assertEqual("handshake_failure", result.alert)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'handshake_failure' != None
+
+======================================================================
+FAIL: test_mixed_chain_still_reports_mldsa65 (test_probes.MldsaAuthenticationTests.test_mixed_chain_still_reports_mldsa65)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/gavinj/pqc-interop-lab/tests/test_probes.py", line 152, in test_mixed_chain_still_reports_mldsa65
+    self.assertEqual("ML-DSA-65", result.authentication)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'ML-DSA-65' != None
+
+======================================================================
+FAIL: test_pure_mldsa44_success (test_probes.MldsaAuthenticationTests.test_pure_mldsa44_success)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/gavinj/pqc-interop-lab/tests/test_probes.py", line 157, in test_pure_mldsa44_success
+    self.assertEqual("ML-DSA-44", result.authentication)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'ML-DSA-44' != None
+
+======================================================================
+FAIL: test_pure_mldsa65_success_reports_mldsa65 (test_probes.MldsaAuthenticationTests.test_pure_mldsa65_success_reports_mldsa65)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/gavinj/pqc-interop-lab/tests/test_probes.py", line 144, in test_pure_mldsa65_success_reports_mldsa65
+    self.assertEqual("ML-DSA-65", result.authentication)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'ML-DSA-65' != None
+
+======================================================================
+FAIL: test_pure_mldsa87_success (test_probes.MldsaAuthenticationTests.test_pure_mldsa87_success)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/gavinj/pqc-interop-lab/tests/test_probes.py", line 162, in test_pure_mldsa87_success
+    self.assertEqual("ML-DSA-87", result.authentication)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'ML-DSA-87' != None
+
+======================================================================
+FAIL: test_rsa_classical_auth_reports_peer_signature_type (test_probes.MldsaAuthenticationTests.test_rsa_classical_auth_reports_peer_signature_type)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/gavinj/pqc-interop-lab/tests/test_probes.py", line 139, in test_rsa_classical_auth_reports_peer_signature_type
+    self.assertEqual("rsa_pss_rsae_sha256", result.authentication)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'rsa_pss_rsae_sha256' != None
+
+----------------------------------------------------------------------
+Ran 101 tests in 0.118s
+
+FAILED (failures=6)
+make: *** [Makefile:17: test] Error 1
+exit=2

@@ -158,6 +158,70 @@
       "profile": "classical-only", "policy": "legacy-permitted-ssh",
       "expected": "success",
       "options": {"kex": "curve25519-sha256"}
+    },
+    {
+      "case_id": "tls-nginx-mldsa44-pure-u2604",
+      "service": "tls", "client": "u2604", "client_tool": "openssl",
+      "server": "nginx", "host": "nginx", "port": 9448,
+      "profile": "mldsa44-pure", "policy": "mldsa44-required-tls",
+      "expected": "success"
+    },
+    {
+      "case_id": "tls-nginx-mldsa65-pure-u2604",
+      "service": "tls", "client": "u2604", "client_tool": "openssl",
+      "server": "nginx", "host": "nginx", "port": 9449,
+      "profile": "mldsa65-pure", "policy": "mldsa65-required-tls",
+      "expected": "success"
+    },
+    {
+      "case_id": "tls-nginx-mldsa87-pure-u2604",
+      "service": "tls", "client": "u2604", "client_tool": "openssl",
+      "server": "nginx", "host": "nginx", "port": 9450,
+      "profile": "mldsa87-pure", "policy": "mldsa87-required-tls",
+      "expected": "success"
+    },
+    {
+      "case_id": "tls-nginx-mldsa65-mixed-u2604",
+      "service": "tls", "client": "u2604", "client_tool": "openssl",
+      "server": "nginx", "host": "nginx", "port": 9451,
+      "profile": "mldsa65-mixed", "policy": "mldsa65-required-tls",
+      "expected": "success"
+    },
+    {
+      "case_id": "tls-nginx-mldsa65-pure-legacy-u2204",
+      "service": "tls", "client": "u2204", "client_tool": "openssl",
+      "server": "nginx", "host": "nginx", "port": 9449,
+      "profile": "mldsa65-pure", "policy": "mldsa65-required-tls",
+      "expected": "rejected", "expected_alert": "handshake_failure"
+    },
+    {
+      "case_id": "tls-nginx-mldsa65-mixed-legacy-u2204",
+      "service": "tls", "client": "u2204", "client_tool": "openssl",
+      "server": "nginx", "host": "nginx", "port": 9451,
+      "profile": "mldsa65-mixed", "policy": "mldsa65-required-tls",
+      "expected": "rejected", "expected_alert": "handshake_failure"
+    },
+    {
+      "case_id": "tls-nginx-mldsa65-classical-sigalgs-u2604",
+      "service": "tls", "client": "u2604", "client_tool": "openssl",
+      "server": "nginx", "host": "nginx", "port": 9449,
+      "profile": "mldsa65-pure", "policy": "mldsa65-required-tls",
+      "expected": "rejected", "expected_alert": "handshake_failure",
+      "options": {"sigalgs": "rsa_pss_rsae_sha256:ecdsa_secp256r1_sha256"}
+    },
+    {
+      "case_id": "tls-apache-mldsa65-pure-u2604",
+      "service": "tls", "client": "u2604", "client_tool": "openssl",
+      "server": "apache", "host": "apache", "port": 10447,
+      "profile": "mldsa65-pure", "policy": "mldsa65-required-tls",
+      "expected": "success"
+    },
+    {
+      "case_id": "tls-apache-mldsa65-mixed-u2604",
+      "service": "tls", "client": "u2604", "client_tool": "openssl",
+      "server": "apache", "host": "apache", "port": 10448,
+      "profile": "mldsa65-mixed", "policy": "mldsa65-required-tls",
+      "expected": "success"
     }
   ]
 }

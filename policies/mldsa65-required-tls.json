@@ -1,0 +1,9 @@
+{
+  "schema_version": "1.0",
+  "name": "mldsa65-required-tls",
+  "policy_version": "1.0.0",
+  "service": "tls",
+  "authentication": {
+    "any_of": ["ML-DSA-65"]
+  }
+}

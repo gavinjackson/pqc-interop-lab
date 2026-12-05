@@ -27,17 +27,24 @@ exact confirmation phrase `destroy pqc-interop-lab`.
 
 - **Reference servers** (one Docker Compose stack, internal network only):
   - nginx 9443 default / 9444 hybrid-required / 9445 pure-MLKEM1024 /
-    9446 classical-only / 9447 TLS1.2-only
+    9446 classical-only / 9447 TLS1.2-only / 9448-9450 pure ML-DSA-44/65/87 /
+    9451 ML-DSA-65 mixed-chain (9448-9451 are TLS 1.3 only)
   - Apache 10443 default / 10444 hybrid-required / 10445 pure-MLKEM1024 /
-    10446 classical-only
+    10446 classical-only / 10447 ML-DSA-65 pure / 10448 ML-DSA-65
+    mixed-chain (TLS 1.3 only)
   - OpenSSH 2222 default / 2223 hybrid-required / 2224 classical-only
 - **Versioned clients**: `ubuntu:26.04` (OpenSSL 3.5, OpenSSH with
-  `mlkem768x25519-sha256`) and `ubuntu:22.04` (OpenSSL 3.0, OpenSSH 8.9, no
-  ML-KEM) as the legacy control.
-- **Test PKI**: a private RSA-3072 CA and a server certificate with SANs for
-  all services, generated once into a Docker volume by `pki-init`.
-  Authentication is deliberately classical; PQC work here targets key
-  establishment, not signatures.
+  `mlkem768x25519-sha256`, ML-DSA-44/65/87 signature algorithms) and
+  `ubuntu:22.04` (OpenSSL 3.0, OpenSSH 8.9, no ML-KEM, no ML-DSA) as the
+  legacy control.
+- **Test PKI**: generated once into a Docker volume by `pki-init`
+  (idempotent; tops up pre-ML-DSA volumes in place). A private RSA-3072
+  CA issues the classical server certificate (SANs for all services) and
+  one mixed-chain certificate (ML-DSA-65 key, RSA-3072 issuer: mixing
+  keys across a chain is in scope, composite certificates are not).
+  Per-level self-signed ML-DSA roots (44/65/87) anchor the pure
+  single-algorithm chains. The bundle served to clients as `ca.crt`
+  contains all four roots. SSH host keys stay Ed25519/RSA.
 - **Policies** (`policies/*.json`): versioned, semver `policy_version`,
   `schema_version: "1.0"`.
 - **Matrix** (`matrix/matrix.json`): versioned case list; the port map is

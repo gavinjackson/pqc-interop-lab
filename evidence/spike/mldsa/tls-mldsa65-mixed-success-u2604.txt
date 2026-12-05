@@ -1,0 +1,95 @@
+Connecting to 127.0.0.1
+depth=1 CN=pqc-lab RSA test CA, O=pqc-interop-lab, C=AU
+verify return:1
+depth=0 CN=spike.lab, O=pqc-interop-lab, C=AU
+verify return:1
+CONNECTED(00000003)
+---
+Certificate chain
+ 0 s:CN=spike.lab, O=pqc-interop-lab, C=AU
+   i:CN=pqc-lab RSA test CA, O=pqc-interop-lab, C=AU
+   a:PKEY: ML-DSA-65, 15616 (bit); sigalg: sha256WithRSAEncryption
+   v:NotBefore: Dec  5 06:58:39 2026 GMT; NotAfter: Mar  9 06:58:39 2029 GMT
+---
+Server certificate
+-----BEGIN CERTIFICATE-----
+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
+-----END CERTIFICATE-----
+subject=CN=spike.lab, O=pqc-interop-lab, C=AU
+issuer=CN=pqc-lab RSA test CA, O=pqc-interop-lab, C=AU
+---
+No client certificate CA names sent
+Peer signature type: mldsa65
+Negotiated TLS1.3 group: X25519MLKEM768
+---
+SSL handshake has read 7423 bytes and written 1631 bytes
+Verification: OK
+---
+New, TLSv1.3, Cipher is TLS_AES_256_GCM_SHA384
+Protocol: TLSv1.3
+Server public key is 15616 bit
+This TLS version forbids renegotiation.
+Compression: NONE
+Expansion: NONE
+No ALPN negotiated
+Early data was not sent
+Verify return code: 0 (ok)
+---
+DONE
+exit=0

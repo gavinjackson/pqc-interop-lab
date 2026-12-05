@@ -1,0 +1,21 @@
+command: make test
+timestamp: 2026-12-05T07:12:57Z
+python3 -m unittest discover -s tests
+...........................................................................................F...........
+======================================================================
+FAIL: test_sigalgs_option_adds_flag (test_runner.ProbePathTests.test_sigalgs_option_adds_flag)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/gavinj/pqc-interop-lab/tests/test_runner.py", line 59, in test_sigalgs_option_adds_flag
+    self.assertIn("-sigalgs rsa_pss_rsae_sha256:ecdsa_secp256r1_sha256",
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                  command)
+                  ^^^^^^^^
+AssertionError: '-sigalgs rsa_pss_rsae_sha256:ecdsa_secp256r1_sha256' not found in 'printf \'GET /probe/run-A/tls-nginx-default-hybrid-u2604 HTTP/1.1\\r\\nHost: nginx\\r\\nConnection: close\\r\\n\\r\\n\' | timeout 25 openssl s_client -connect nginx:9443 -CAfile /pki/ca.crt -servername nginx 2>&1; echo "exit=$?"'
+
+----------------------------------------------------------------------
+Ran 103 tests in 0.120s
+
+FAILED (failures=1)
+make: *** [Makefile:17: test] Error 1
+exit=2

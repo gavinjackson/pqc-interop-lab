@@ -51,6 +51,18 @@ class ProbePathTests(unittest.TestCase):
         self.assertIn("/probe/run-20990101T000000Z/tls-nginx-default-hybrid-u2604",
                       command)
 
+    def test_sigalgs_option_adds_flag(self):
+        # Classical-only sigalgs offer, used by the ML-DSA rejection cases.
+        command = build_probe_command(
+            _case(options={"sigalgs": "rsa_pss_rsae_sha256:ecdsa_secp256r1_sha256"}),
+            run_id="run-A")
+        self.assertIn("-sigalgs rsa_pss_rsae_sha256:ecdsa_secp256r1_sha256",
+                      command)
+
+    def test_no_sigalgs_option_omits_flag(self):
+        command = build_probe_command(_case(), run_id="run-A")
+        self.assertNotIn("-sigalgs", command)
+
     def test_curl_command_embeds_run_scoped_path(self):
         command = build_probe_command(_case(client_tool="curl"),
                                       run_id="run-20990101T000000Z")

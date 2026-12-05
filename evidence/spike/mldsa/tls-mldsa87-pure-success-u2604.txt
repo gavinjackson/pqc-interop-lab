@@ -1,0 +1,265 @@
+Connecting to 127.0.0.1
+depth=1 CN=pqc-lab ML-DSA-87 test CA, O=pqc-interop-lab, C=AU
+verify return:1
+depth=0 CN=spike.lab, O=pqc-interop-lab, C=AU
+verify return:1
+CONNECTED(00000003)
+---
+Certificate chain
+ 0 s:CN=spike.lab, O=pqc-interop-lab, C=AU
+   i:CN=pqc-lab ML-DSA-87 test CA, O=pqc-interop-lab, C=AU
+   a:PKEY: ML-DSA-87, 20736 (bit); sigalg: ML-DSA-87
+   v:NotBefore: Dec  5 06:58:38 2026 GMT; NotAfter: Mar  9 06:58:38 2029 GMT
+---
+Server certificate
+-----BEGIN CERTIFICATE-----
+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
+T5W1t+b9AAAAAAAAAAAAAAAAAAgPFholLDU+
+-----END CERTIFICATE-----
+subject=CN=spike.lab, O=pqc-interop-lab, C=AU
+issuer=CN=pqc-lab ML-DSA-87 test CA, O=pqc-interop-lab, C=AU
+---
+No client certificate CA names sent
+Peer signature type: mldsa87
+Negotiated TLS1.3 group: X25519MLKEM768
+---
+SSL handshake has read 13626 bytes and written 1631 bytes
+Verification: OK
+---
+New, TLSv1.3, Cipher is TLS_AES_256_GCM_SHA384
+Protocol: TLSv1.3
+Server public key is 20736 bit
+This TLS version forbids renegotiation.
+Compression: NONE
+Expansion: NONE
+No ALPN negotiated
+Early data was not sent
+Verify return code: 0 (ok)
+---
+DONE
+---
+Post-Handshake New Session Ticket arrived:
+SSL-Session:
+    Protocol  : TLSv1.3
+    Cipher    : TLS_AES_256_GCM_SHA384
+    Session-ID: 37C37BA149AA05DFA4D41D2700C8AE18D224953C9EDB457DA2D58CE73CD53A30
+    Session-ID-ctx: 
+    Resumption PSK: A02B5F882C2588D58464AFFABA04A7458E1DFA89B73815BB52B29D3DD6C7BF0B39ECBA946E69915201BC1AC6C20CBC5B
+    PSK identity: None
+    PSK identity hint: None
+    SRP username: None
+    TLS session ticket lifetime hint: 7200 (seconds)
+    TLS session ticket:
+    0000 - c4 a7 d2 14 60 40 13 a7-3c 8e e4 cf 38 3a c7 0e   ....`@..<...8:..
+    0010 - 99 20 4d d7 ff a2 86 4a-41 f2 7d 0d f5 9a 0e d8   . M....JA.}.....
+    0020 - 5c 7d db 8b d1 53 1f 1c-c5 4d 9a 84 a8 d6 ec f3   \}...S...M......
+    0030 - 58 e0 13 21 60 6d 00 e4-a5 18 95 7f 6b 38 58 67   X..!`m......k8Xg
+    0040 - 83 eb d8 58 00 51 07 66-fc ac 1b 9f fd ce 85 ed   ...X.Q.f........
+    0050 - 6f 91 76 a7 d6 e7 7c b3-b0 68 fc 91 b3 5b c4 b1   o.v...|..h...[..
+    0060 - 3c 58 78 c9 05 05 3c 74-81 82 bc 96 ae 65 07 8e   <Xx...<t.....e..
+    0070 - 30 e5 83 33 f8 b4 74 9c-35 62 1d 55 c6 85 d7 c0   0..3..t.5b.U....
+    0080 - 78 fa a0 00 f1 d8 d6 bf-95 a1 ce 9c 3c 71 2e da   x...........<q..
+    0090 - 3c 56 fd dd 58 4f e4 ab-df 03 da 82 51 67 0b f2   <V..XO......Qg..
+    00a0 - e0 f7 dd b5 3b 29 e9 4e-fd b1 6f ac 97 97 24 ad   ....;).N..o...$.
+    00b0 - a5 96 51 ec a0 58 1e 12-1c 31 3c eb 42 08 08 2a   ..Q..X...1<.B..*
+    00c0 - d3 29 80 21 98 d3 82 6f-97 a0 51 61 d5 e1 6a 5a   .).!...o..Qa..jZ
+
+    Start Time: 1796453926
+    Timeout   : 7200 (sec)
+    Verify return code: 0 (ok)
+    Extended master secret: no
+    Max Early Data: 0
+---
+read R BLOCK
+---
+Post-Handshake New Session Ticket arrived:
+SSL-Session:
+    Protocol  : TLSv1.3
+    Cipher    : TLS_AES_256_GCM_SHA384
+    Session-ID: C079996F628DD77C61A195DAF576FA500AF9076D7D9889F8A84F3ABAF79A59AE
+    Session-ID-ctx: 
+    Resumption PSK: F4559A4CC7BB7A6998F9CB95BE062E38AC8A5FDE6E90A8C6B060A394C04EB68978ED20BCFA00D95782EA1DF6D6E41DF9
+    PSK identity: None
+    PSK identity hint: None
+    SRP username: None
+    TLS session ticket lifetime hint: 7200 (seconds)
+    TLS session ticket:
+    0000 - c4 a7 d2 14 60 40 13 a7-3c 8e e4 cf 38 3a c7 0e   ....`@..<...8:..
+    0010 - 95 d6 71 70 4f c6 26 b5-36 e3 06 02 8c 33 54 fb   ..qpO.&.6....3T.
+    0020 - de 6d c9 1c e9 73 9c aa-f4 c1 d3 0f 2d c6 7c 21   .m...s......-.|!
+    0030 - 3d 43 6f d3 a4 91 ac 11-3c 9d 5b 5f 81 43 d5 38   =Co.....<.[_.C.8
+    0040 - 73 32 83 40 ac 11 49 3b-4d 6d 90 ea 65 b3 5e 82   s2.@..I;Mm..e.^.
+    0050 - 64 5d 8b 42 b3 67 e6 ee-bd 88 12 f4 6e ab cc a9   d].B.g......n...
+    0060 - 4f 06 fb 67 84 2b 69 16-f6 63 8d 89 6b a0 d6 00   O..g.+i..c..k...
+    0070 - a5 3f 2a b0 f6 a7 d9 7e-e7 ca fa c4 0b 82 1a 6d   .?*....~.......m
+    0080 - 1b 97 27 6f ea 62 f1 5a-b8 a4 ff 30 b9 3b 6e ce   ..'o.b.Z...0.;n.
+    0090 - e8 43 f4 cf 52 73 9f 9c-23 1a 3f 20 43 51 d8 ef   .C..Rs..#.? CQ..
+    00a0 - d1 c0 0d 34 0a 6d 04 79-8a db a2 9c af c8 82 0d   ...4.m.y........
+    00b0 - e1 01 8a 46 0e 58 3a b4-d8 86 e7 71 54 dc 6a fa   ...F.X:....qT.j.
+    00c0 - fe e0 e4 85 ee a6 ca 60-26 91 c2 91 0f 0a 14 71   .......`&......q
+
+    Start Time: 1796453926
+    Timeout   : 7200 (sec)
+    Verify return code: 0 (ok)
+    Extended master secret: no
+    Max Early Data: 0
+---
+read R BLOCK
+exit=0

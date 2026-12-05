@@ -1,0 +1,280 @@
+Connecting to 127.0.0.1
+depth=1 CN=pqc-lab ML-DSA-44 test CA, O=pqc-interop-lab, C=AU
+verify return:1
+depth=0 CN=spike.lab, O=pqc-interop-lab, C=AU
+verify return:1
+CONNECTED(00000003)
+---
+Certificate chain
+ 0 s:CN=spike.lab, O=pqc-interop-lab, C=AU
+   i:CN=pqc-lab ML-DSA-44 test CA, O=pqc-interop-lab, C=AU
+   a:PKEY: ML-DSA-44, 10496 (bit); sigalg: ML-DSA-44
+   v:NotBefore: Dec  5 06:58:38 2026 GMT; NotAfter: Mar  9 06:58:38 2029 GMT
+---
+Server certificate
+-----BEGIN CERTIFICATE-----
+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
+-----END CERTIFICATE-----
+subject=CN=spike.lab, O=pqc-interop-lab, C=AU
+issuer=CN=pqc-lab ML-DSA-44 test CA, O=pqc-interop-lab, C=AU
+---
+No client certificate CA names sent
+Peer signature type: mldsa44
+Negotiated TLS1.3 group: X25519MLKEM768
+---
+SSL handshake has read 7932 bytes and written 1631 bytes
+Verification: OK
+---
+New, TLSv1.3, Cipher is TLS_AES_256_GCM_SHA384
+Protocol: TLSv1.3
+Server public key is 10496 bit
+This TLS version forbids renegotiation.
+Compression: NONE
+Expansion: NONE
+No ALPN negotiated
+Early data was not sent
+Verify return code: 0 (ok)
+---
+HTTP/1.0 200 ok
+Content-type: text/html
+
+<HTML><BODY BGCOLOR="#ffffff">
+<pre>
+
+s_server -accept 8443 -cert /spike/server-mldsa44.crt -key /spike/server-mldsa44.key -www 
+This TLS version forbids renegotiation.
+Ciphers supported in s_server binary
+TLSv1.3    :TLS_AES_256_GCM_SHA384    TLSv1.3    :TLS_CHACHA20_POLY1305_SHA256 
+TLSv1.3    :TLS_AES_128_GCM_SHA256    TLSv1.2    :ECDHE-ECDSA-AES256-GCM-SHA384 
+TLSv1.2    :ECDHE-RSA-AES256-GCM-SHA384 TLSv1.2    :DHE-RSA-AES256-GCM-SHA384 
+TLSv1.2    :ECDHE-ECDSA-CHACHA20-POLY1305 TLSv1.2    :ECDHE-RSA-CHACHA20-POLY1305 
+TLSv1.2    :DHE-RSA-CHACHA20-POLY1305 TLSv1.2    :ECDHE-ECDSA-AES128-GCM-SHA256 
+TLSv1.2    :ECDHE-RSA-AES128-GCM-SHA256 TLSv1.2    :DHE-RSA-AES128-GCM-SHA256 
+TLSv1.2    :ECDHE-ECDSA-AES256-SHA384 TLSv1.2    :ECDHE-RSA-AES256-SHA384   
+TLSv1.2    :DHE-RSA-AES256-SHA256     TLSv1.2    :ECDHE-ECDSA-AES128-SHA256 
+TLSv1.2    :ECDHE-RSA-AES128-SHA256   TLSv1.2    :DHE-RSA-AES128-SHA256     
+TLSv1.0    :ECDHE-ECDSA-AES256-SHA    TLSv1.0    :ECDHE-RSA-AES256-SHA      
+SSLv3      :DHE-RSA-AES256-SHA        TLSv1.0    :ECDHE-ECDSA-AES128-SHA    
+TLSv1.0    :ECDHE-RSA-AES128-SHA      SSLv3      :DHE-RSA-AES128-SHA        
+TLSv1.2    :RSA-PSK-AES256-GCM-SHA384 TLSv1.2    :DHE-PSK-AES256-GCM-SHA384 
+TLSv1.2    :RSA-PSK-CHACHA20-POLY1305 TLSv1.2    :DHE-PSK-CHACHA20-POLY1305 
+TLSv1.2    :ECDHE-PSK-CHACHA20-POLY1305 TLSv1.2    :AES256-GCM-SHA384         
+TLSv1.2    :PSK-AES256-GCM-SHA384     TLSv1.2    :PSK-CHACHA20-POLY1305     
+TLSv1.2    :RSA-PSK-AES128-GCM-SHA256 TLSv1.2    :DHE-PSK-AES128-GCM-SHA256 
+TLSv1.2    :AES128-GCM-SHA256         TLSv1.2    :PSK-AES128-GCM-SHA256     
+TLSv1.2    :AES256-SHA256             TLSv1.2    :AES128-SHA256             
+TLSv1.0    :ECDHE-PSK-AES256-CBC-SHA384 TLSv1.0    :ECDHE-PSK-AES256-CBC-SHA  
+SSLv3      :SRP-RSA-AES-256-CBC-SHA   SSLv3      :SRP-AES-256-CBC-SHA       
+TLSv1.0    :RSA-PSK-AES256-CBC-SHA384 TLSv1.0    :DHE-PSK-AES256-CBC-SHA384 
+SSLv3      :RSA-PSK-AES256-CBC-SHA    SSLv3      :DHE-PSK-AES256-CBC-SHA    
+SSLv3      :AES256-SHA                TLSv1.0    :PSK-AES256-CBC-SHA384     
+SSLv3      :PSK-AES256-CBC-SHA        TLSv1.0    :ECDHE-PSK-AES128-CBC-SHA256 
+TLSv1.0    :ECDHE-PSK-AES128-CBC-SHA  SSLv3      :SRP-RSA-AES-128-CBC-SHA   
+SSLv3      :SRP-AES-128-CBC-SHA       TLSv1.0    :RSA-PSK-AES128-CBC-SHA256 
+TLSv1.0    :DHE-PSK-AES128-CBC-SHA256 SSLv3      :RSA-PSK-AES128-CBC-SHA    
+SSLv3      :DHE-PSK-AES128-CBC-SHA    SSLv3      :AES128-SHA                
+TLSv1.0    :PSK-AES128-CBC-SHA256     SSLv3      :PSK-AES128-CBC-SHA        
+---
+Ciphers common between both SSL end points:
+TLS_AES_256_GCM_SHA384     TLS_CHACHA20_POLY1305_SHA256 TLS_AES_128_GCM_SHA256    
+ECDHE-ECDSA-AES256-GCM-SHA384 ECDHE-RSA-AES256-GCM-SHA384 DHE-RSA-AES256-GCM-SHA384 
+ECDHE-ECDSA-CHACHA20-POLY1305 ECDHE-RSA-CHACHA20-POLY1305 DHE-RSA-CHACHA20-POLY1305 
+ECDHE-ECDSA-AES128-GCM-SHA256 ECDHE-RSA-AES128-GCM-SHA256 DHE-RSA-AES128-GCM-SHA256 
+ECDHE-ECDSA-AES256-SHA384  ECDHE-RSA-AES256-SHA384    DHE-RSA-AES256-SHA256     
+ECDHE-ECDSA-AES128-SHA256  ECDHE-RSA-AES128-SHA256    DHE-RSA-AES128-SHA256     
+ECDHE-ECDSA-AES256-SHA     ECDHE-RSA-AES256-SHA       DHE-RSA-AES256-SHA        
+ECDHE-ECDSA-AES128-SHA     ECDHE-RSA-AES128-SHA       DHE-RSA-AES128-SHA        
+AES256-GCM-SHA384          AES128-GCM-SHA256          AES256-SHA256             
+AES128-SHA256              AES256-SHA                 AES128-SHA
+Signature Algorithms: id-ml-dsa-65:id-ml-dsa-87:id-ml-dsa-44:ECDSA+SHA256:ECDSA+SHA384:ECDSA+SHA512:ed25519:ed448:ecdsa_brainpoolP256r1_sha256:ecdsa_brainpoolP384r1_sha384:ecdsa_brainpoolP512r1_sha512:rsa_pss_pss_sha256:rsa_pss_pss_sha384:rsa_pss_pss_sha512:RSA-PSS+SHA256:RSA-PSS+SHA384:RSA-PSS+SHA512:RSA+SHA256:RSA+SHA384:RSA+SHA512:ECDSA+SHA224:RSA+SHA224:DSA+SHA224:DSA+SHA256:DSA+SHA384:DSA+SHA512
+Shared Signature Algorithms: id-ml-dsa-65:id-ml-dsa-87:id-ml-dsa-44:ECDSA+SHA256:ECDSA+SHA384:ECDSA+SHA512:ed25519:ed448:ecdsa_brainpoolP256r1_sha256:ecdsa_brainpoolP384r1_sha384:ecdsa_brainpoolP512r1_sha512:rsa_pss_pss_sha256:rsa_pss_pss_sha384:rsa_pss_pss_sha512:RSA-PSS+SHA256:RSA-PSS+SHA384:RSA-PSS+SHA512:RSA+SHA256:RSA+SHA384:RSA+SHA512:ECDSA+SHA224:RSA+SHA224
+Supported groups: X25519MLKEM768:x25519:secp256r1:x448:secp384r1:secp521r1:ffdhe2048:ffdhe3072
+Shared groups: X25519MLKEM768:x25519:secp256r1:x448:secp384r1:secp521r1:ffdhe2048:ffdhe3072
+---
+New, TLSv1.3, Cipher is TLS_AES_256_GCM_SHA384
+SSL-Session:
+    Protocol  : TLSv1.3
+    Cipher    : TLS_AES_256_GCM_SHA384
+    Session-ID: 709ED8F1421542ED4BAE1C5559F0FC8DD29A04608199E05F2DAFB5D6CAF06AA4
+    Session-ID-ctx: 01000000
+    Resumption PSK: 35D1211B1207FBE4B7B77CA2F4372F316BB982FACAAD3051E74BBFD36CD9A677FD288EC0094223AB6CD60D9B87615801
+    PSK identity: None
+    PSK identity hint: None
+    SRP username: None
+    Start Time: 1796453922
+    Timeout   : 7200 (sec)
+    Verify return code: 0 (ok)
+    Extended master secret: no
+    Max Early Data: 0
+---
+   0 items in the session cache
+   0 client connects (SSL_connect())
+   0 client renegotiates (SSL_connect())
+   0 client connects that finished
+   1 server accepts (SSL_accept())
+   0 server renegotiates (SSL_accept())
+   1 server accepts that finished
+   0 session cache hits
+   0 session cache misses
+   0 session cache timeouts
+   0 callback cache hits
+   0 cache full overflows (128 allowed)
+---
+no client certificate available
+</pre></BODY></HTML>
+
+---
+Post-Handshake New Session Ticket arrived:
+SSL-Session:
+    Protocol  : TLSv1.3
+    Cipher    : TLS_AES_256_GCM_SHA384
+    Session-ID: 69C73EBE8BCC4CF7BA70EA1F063F1EED59A0CC22E7FBA49B06CD5E46B0B3FD07
+    Session-ID-ctx: 
+    Resumption PSK: A50746255C1C29282B2F4663A2EAD32F2FBEAC33D5398BDEEAC5BBBE5A3EFA0EB2CCA6B6BFFACB667BEEE706AC6661BA
+    PSK identity: None
+    PSK identity hint: None
+    SRP username: None
+    TLS session ticket lifetime hint: 7200 (seconds)
+    TLS session ticket:
+    0000 - 54 9f 4e 0a 97 e4 ab 72-ce 53 f4 4b e2 70 12 be   T.N....r.S.K.p..
+    0010 - 63 2f 85 67 19 9b b9 29-59 a4 35 3c c4 2a ba 5d   c/.g...)Y.5<.*.]
+    0020 - 43 db ea 57 81 4b 7c fe-11 de 82 af b9 17 9b d5   C..W.K|.........
+    0030 - 9a fe 54 a4 ac 0b cf 6f-7a dc f8 2b a7 fe 43 83   ..T....oz..+..C.
+    0040 - 89 05 d2 b0 b8 17 f1 f3-2a e6 c0 ca 2c 2a a7 1a   ........*...,*..
+    0050 - 4f 18 db 08 b0 a8 c0 25-e8 c1 15 3d 33 a2 ac ea   O......%...=3...
+    0060 - 09 27 5f c8 0b 6b bf 56-ac 4e 3e 3d 1f 32 44 32   .'_..k.V.N>=.2D2
+    0070 - 39 7c 3b f4 78 ea ab c4-24 bc bc f1 e8 74 fa f1   9|;.x...$....t..
+    0080 - fd 15 a2 08 be f4 0f cd-c8 7a 9b eb 7b 27 c5 e0   .........z..{'..
+    0090 - 9a 10 1d c0 99 48 e2 6e-93 fa 19 2d a1 7c 07 3d   .....H.n...-.|.=
+    00a0 - e2 2e 9d 53 17 9e 50 a2-0e 1d a0 e1 13 12 ac ab   ...S..P.........
+    00b0 - 2f 95 4c b6 98 8c e7 8a-13 05 47 cd 7b e6 37 2a   /.L.......G.{.7*
+    00c0 - b0 8d 7b f1 b6 a2 b2 e6-ca b3 70 a0 d8 2c 8e 77   ..{.......p..,.w
+
+    Start Time: 1796453922
+    Timeout   : 7200 (sec)
+    Verify return code: 0 (ok)
+    Extended master secret: no
+    Max Early Data: 0
+---
+read R BLOCK
+---
+Post-Handshake New Session Ticket arrived:
+SSL-Session:
+    Protocol  : TLSv1.3
+    Cipher    : TLS_AES_256_GCM_SHA384
+    Session-ID: 2088C99D32398B3668066B6FA2B6AE956769A57EDF4CEA09AC99C0F215B76499
+    Session-ID-ctx: 
+    Resumption PSK: 35D1211B1207FBE4B7B77CA2F4372F316BB982FACAAD3051E74BBFD36CD9A677FD288EC0094223AB6CD60D9B87615801
+    PSK identity: None
+    PSK identity hint: None
+    SRP username: None
+    TLS session ticket lifetime hint: 7200 (seconds)
+    TLS session ticket:
+    0000 - 54 9f 4e 0a 97 e4 ab 72-ce 53 f4 4b e2 70 12 be   T.N....r.S.K.p..
+    0010 - 4d 09 ec 56 71 35 93 79-7f 4e 07 53 71 b6 43 c6   M..Vq5.y.N.Sq.C.
+    0020 - e0 9e 5c 85 72 5a a1 46-6b 19 bc 90 3a 2b d4 42   ..\.rZ.Fk...:+.B
+    0030 - fb 10 7e cf 18 3e f8 75-56 ce 9d b2 af a3 71 79   ..~..>.uV.....qy
+    0040 - 69 45 8e d0 b0 d5 48 7e-c2 a7 e1 06 95 d1 1a f5   iE....H~........
+    0050 - 9a f7 c6 d2 59 f2 52 18-0a dd 83 48 ed 29 44 b9   ....Y.R....H.)D.
+    0060 - 34 cf 14 9e 03 d2 3a 9d-bc 8e 48 3a ba e3 bb 52   4.....:...H:...R
+    0070 - 3c 13 78 87 97 48 e1 6e-3c 91 95 77 6a 88 9e fd   <.x..H.n<..wj...
+    0080 - 82 a3 34 e9 17 a1 51 63-ca 25 2f 2e 95 4d 8e 28   ..4...Qc.%/..M.(
+    0090 - 17 a9 91 71 80 7b 2c e2-4f 65 99 71 a5 93 24 3c   ...q.{,.Oe.q..$<
+    00a0 - 78 79 9e 7f c4 bf b9 e1-40 80 6a a5 5d dd 9b 4b   xy......@.j.]..K
+    00b0 - 5f bb af 03 6c 29 53 8c-24 c5 55 5c 75 8c 1b 0c   _...l)S.$.U\u...
+    00c0 - e2 c1 04 fc f1 20 0c df-e1 3c 5a 77 ca 75 3a 4c   ..... ...<Zw.u:L
+
+    Start Time: 1796453922
+    Timeout   : 7200 (sec)
+    Verify return code: 0 (ok)
+    Extended master secret: no
+    Max Early Data: 0
+---
+read R BLOCK
+closed
+exit=0

@@ -78,6 +78,7 @@ def build_probe_command(case: MatrixCase, run_id: str) -> str:
     path = probe_path(run_id, case.case_id)
     groups = case.options.get("groups")
     tls_version = case.options.get("tls_version")
+    sigalgs = case.options.get("sigalgs")
 
     if case.client_tool == "openssl":
         args = ["timeout 25 openssl s_client -connect",
@@ -85,6 +86,8 @@ def build_probe_command(case: MatrixCase, run_id: str) -> str:
                 "-CAfile /pki/ca.crt -servername", case.host]
         if groups:
             args += ["-groups", groups]
+        if sigalgs:
+            args += ["-sigalgs", sigalgs]
         if tls_version == "1.3":
             args.append("-tls1_3")
         elif tls_version == "1.2":

@@ -126,3 +126,52 @@ class AlertExtractionTests(unittest.TestCase):
         result = parse_ssh_verbose(load("ssh_no_common_kex_rejected.txt"))
         self.assertEqual("rejected", result.classification)
         self.assertIsNone(result.alert)
+
+
+class MldsaAuthenticationTests(unittest.TestCase):
+    """ML-DSA fixtures are genuine spike transcripts (evidence/spike/mldsa/)."""
+
+    def test_rsa_classical_auth_reports_peer_signature_type(self):
+        # TLS-level authentication is the leaf key's signature, reported by
+        # s_client as "Peer signature type"; the certificate "Signature
+        # Algorithm" line is the issuer's signature over the cert.
+        result = parse_s_client(load("s_client_hybrid_success.txt"))
+        self.assertEqual("rsa_pss_rsae_sha256", result.authentication)
+
+    def test_pure_mldsa65_success_reports_mldsa65(self):
+        result = parse_s_client(load("s_client_mldsa65_pure_success.txt"))
+        self.assertEqual("success", result.classification)
+        self.assertEqual("ML-DSA-65", result.authentication)
+        self.assertEqual("X25519MLKEM768", result.key_exchange)
+
+    def test_mixed_chain_still_reports_mldsa65(self):
+        # Leaf signed by an RSA root: cert sigalg is sha256WithRSAEncryption,
+        # but TLS authentication is the ML-DSA-65 leaf signature.
+        result = parse_s_client(load("s_client_mldsa65_mixed_success.txt"))
+        self.assertEqual("success", result.classification)
+        self.assertEqual("ML-DSA-65", result.authentication)
+
+    def test_pure_mldsa44_success(self):
+        result = parse_s_client(load("s_client_mldsa44_pure_success.txt"))
+        self.assertEqual("success", result.classification)
+        self.assertEqual("ML-DSA-44", result.authentication)
+
+    def test_pure_mldsa87_success(self):
+        result = parse_s_client(load("s_client_mldsa87_pure_success.txt"))
+        self.assertEqual("success", result.classification)
+        self.assertEqual("ML-DSA-87", result.authentication)
+
+    def test_classical_sigalgs_rejection_reports_handshake_failure(self):
+        result = parse_s_client(
+            load("s_client_mldsa65_classical_sigalgs_rejected.txt"))
+        self.assertEqual("rejected", result.classification)
+        self.assertEqual("handshake_failure", result.alert)
+        self.assertIsNone(result.authentication)
+
+    def test_legacy_sslv3_alert_line_is_parsed(self):
+        # OpenSSL 3.0 prints "sslv3 alert handshake failure" for the same
+        # alert 40 the 3.5 client prints as "ssl/tls alert".
+        result = parse_s_client(
+            load("s_client_mldsa65_pure_legacy_rejected.txt"))
+        self.assertEqual("rejected", result.classification)
+        self.assertEqual("handshake_failure", result.alert)
