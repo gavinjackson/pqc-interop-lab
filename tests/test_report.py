@@ -1,6 +1,7 @@
 import json
 import tempfile
 import unittest
+from dataclasses import replace
 from pathlib import Path
 
 from pqc_check.report import (
@@ -93,7 +94,50 @@ class ReportTests(unittest.TestCase):
                 {"results.json", "junit.xml", "report.html", "console.txt"},
             )
             loaded = json.loads((Path(directory) / "results.json").read_text())
-            self.assertEqual(loaded["schema_version"], "1.0")
+            self.assertEqual(loaded["schema_version"], "1.1")
+
+# Genuine byte counts from tests/fixtures/tls-success-hybrid-u2604.pcap
+# (evidence/spike/pcap/ground-truth.txt), reused here as report payload.
+TRAFFIC = {
+    "packets": 15,
+    "client_to_server": {"total": 1651, "handshake": 1553, "alert": 0,
+                         "application_data": 98},
+    "server_to_client": {"total": 3556, "handshake": 1221, "alert": 0,
+                         "application_data": 2335},
+}
+PCAP_SHA = "71502bcfef59f69e48e3f4c47ac3a9793842c80c3f026722d0c712243e4872ef"
+
+
+class PcapEvidenceTests(unittest.TestCase):
+    def test_pcap_fields_default_to_explicit_nulls(self):
+        row = result().to_dict()
+        self.assertIsNone(row["pcap_path"])
+        self.assertIsNone(row["pcap_sha256"])
+        self.assertIsNone(row["traffic_bytes"])
+
+    def test_report_carries_pcap_evidence_when_present(self):
+        row = replace(result(), pcap_path="raw/case-1.pcap",
+                      pcap_sha256=PCAP_SHA, traffic_bytes=TRAFFIC).to_dict()
+        self.assertEqual(row["pcap_path"], "raw/case-1.pcap")
+        self.assertEqual(row["pcap_sha256"], PCAP_SHA)
+        self.assertEqual(row["traffic_bytes"]["client_to_server"]["total"], 1651)
+
+    def test_semantic_digest_ignores_pcap_evidence(self):
+        plain = build_report([result()], "run-1", "2026-12-05T00:00:00Z")
+        captured = build_report(
+            [replace(result(), pcap_path="raw/case-1.pcap",
+                     pcap_sha256=PCAP_SHA, traffic_bytes=TRAFFIC)],
+            "run-1", "2026-12-05T00:00:00Z")
+        # Verdicts must not depend on byte counts: retransmissions and
+        # timing make them differ between otherwise identical runs.
+        self.assertEqual(semantic_digest(plain), semantic_digest(captured))
+
+    def test_console_line_shows_traffic_bytes_when_present(self):
+        report = build_report(
+            [replace(result(), pcap_path="raw/case-1.pcap",
+                     pcap_sha256=PCAP_SHA, traffic_bytes=TRAFFIC)],
+            "run-1", "2026-12-05T00:00:00Z")
+        self.assertIn("bytes=1651/3556", render_console(report))
 
 
 if __name__ == "__main__":

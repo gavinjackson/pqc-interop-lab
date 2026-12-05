@@ -13,7 +13,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Iterable
 
-SCHEMA_VERSION = "1.0"
+SCHEMA_VERSION = "1.1"
 STATUSES = ("PASS", "FAIL", "UNSUPPORTED", "INCONCLUSIVE")
 
 
@@ -39,6 +39,11 @@ class CaseResult:
     status: str
     reason: str
     evidence_sources: tuple[str, ...] | list[str]
+    # Phase 2 capture evidence: explicit nulls when a case has no pcap
+    # (capture disabled or failed), never silently absent.
+    pcap_path: str | None = None
+    pcap_sha256: str | None = None
+    traffic_bytes: dict[str, Any] | None = None
 
     def __post_init__(self) -> None:
         if self.status not in STATUSES:
@@ -115,20 +120,23 @@ def validate_report(report: dict[str, Any], schema_path: str | Path | None = Non
 
 def render_console(report: dict[str, Any]) -> str:
     validate_report(report)
-    lines = [
-        " ".join(
-            (
-                f"case={row['case_id']}",
-                f"target={row['target']}",
-                f"client={row['client']}",
-                f"policy={row['policy']}",
-                f"kex={row['key_exchange'] or 'unknown'}",
-                f"status={row['status']}",
-                f"reason={row['reason']}",
-            )
-        )
-        for row in report["results"]
-    ]
+    lines = []
+    for row in report["results"]:
+        parts = [
+            f"case={row['case_id']}",
+            f"target={row['target']}",
+            f"client={row['client']}",
+            f"policy={row['policy']}",
+            f"kex={row['key_exchange'] or 'unknown'}",
+            f"status={row['status']}",
+            f"reason={row['reason']}",
+        ]
+        traffic = row.get("traffic_bytes")
+        if traffic:
+            parts.append(
+                f"bytes={traffic['client_to_server']['total']}"
+                f"/{traffic['server_to_client']['total']}")
+        lines.append(" ".join(parts))
     lines.append(f"SUMMARY {summary_line(report['summary'])}")
     return "\n".join(lines) + "\n"
 
@@ -194,6 +202,11 @@ def semantic_digest(report: dict[str, Any]) -> str:
     semantic.pop("timestamp", None)
     for row in semantic["results"]:
         row.pop("evidence_sources", None)
+        # Capture evidence is excluded: byte counts vary between runs
+        # (retransmissions, timing) and verdicts must not depend on them.
+        row.pop("pcap_path", None)
+        row.pop("pcap_sha256", None)
+        row.pop("traffic_bytes", None)
     canonical = json.dumps(semantic, sort_keys=True, separators=(",", ":")).encode()
     return hashlib.sha256(canonical).hexdigest()
 

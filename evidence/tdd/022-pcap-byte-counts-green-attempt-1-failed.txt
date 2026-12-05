@@ -1,0 +1,60 @@
+command: make test
+timestamp: 2026-12-05T06:23:56Z
+
+python3 -m unittest discover -s tests
+............................../home/gavinj/pqc-interop-lab/src/pqc_check/pcap.py:96: ResourceWarning: unclosed file <_io.BufferedReader name='/home/gavinj/.hermes/cache/scratch/tmpr3ifhbjh.pcap'>
+  data = open(path, "rb").read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+./home/gavinj/pqc-interop-lab/src/pqc_check/pcap.py:96: ResourceWarning: unclosed file <_io.BufferedReader name='/home/gavinj/.hermes/cache/scratch/tmpjkqtnay8.pcap'>
+  data = open(path, "rb").read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+./home/gavinj/pqc-interop-lab/src/pqc_check/pcap.py:96: ResourceWarning: unclosed file <_io.BufferedReader name='/home/gavinj/.hermes/cache/scratch/tmp1wgwkol2.pcap'>
+  data = open(path, "rb").read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+E/home/gavinj/pqc-interop-lab/src/pqc_check/pcap.py:96: ResourceWarning: unclosed file <_io.BufferedReader name='/home/gavinj/.hermes/cache/scratch/tmp5bemcpjz.pcap'>
+  data = open(path, "rb").read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+./home/gavinj/pqc-interop-lab/src/pqc_check/pcap.py:96: ResourceWarning: unclosed file <_io.BufferedReader name='/home/gavinj/pqc-interop-lab/tests/fixtures/ssh-mlkem-success-u2604.pcap'>
+  data = open(path, "rb").read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+../home/gavinj/pqc-interop-lab/src/pqc_check/pcap.py:96: ResourceWarning: unclosed file <_io.BufferedReader name='/home/gavinj/pqc-interop-lab/tests/fixtures/tls-rejected-handshake-failure-u2604.pcap'>
+  data = open(path, "rb").read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+.../home/gavinj/pqc-interop-lab/src/pqc_check/pcap.py:96: ResourceWarning: unclosed file <_io.BufferedReader name='/home/gavinj/pqc-interop-lab/tests/fixtures/tls-success-hybrid-u2604.pcap'>
+  data = open(path, "rb").read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+F...F..........................................
+======================================================================
+ERROR: test_unparseable_stream_yields_none_tls_fields (test_pcap.MalformedPcapTests.test_unparseable_stream_yields_none_tls_fields)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/gavinj/pqc-interop-lab/tests/test_pcap.py", line 122, in test_unparseable_stream_yields_none_tls_fields
+    stats = pcap.parse_pcap(path, server_port=443)
+  File "/home/gavinj/pqc-interop-lab/src/pqc_check/pcap.py", line 209, in parse_pcap
+    raise PcapError(f"{path}: no TCP packets for port {server_port}")
+pqc_check.pcap.PcapError: /home/gavinj/.hermes/cache/scratch/tmp1wgwkol2.pcap: no TCP packets for port 443
+
+======================================================================
+FAIL: test_encrypted_records_count_as_application_data (test_pcap.TlsSuccessTests.test_encrypted_records_count_as_application_data)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/gavinj/pqc-interop-lab/tests/test_pcap.py", line 37, in test_encrypted_records_count_as_application_data
+    self.assertEqual(self.stats.client_to_server.application_data, 104)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 98 != 104
+
+======================================================================
+FAIL: test_wire_visible_handshake_bytes (test_pcap.TlsSuccessTests.test_wire_visible_handshake_bytes)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/gavinj/pqc-interop-lab/tests/test_pcap.py", line 32, in test_wire_visible_handshake_bytes
+    self.assertEqual(self.stats.client_to_server.handshake, 1547)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1553 != 1547
+
+----------------------------------------------------------------------
+Ran 86 tests in 0.112s
+
+FAILED (failures=2, errors=1)
+make: *** [Makefile:17: test] Error 1
+exit=2

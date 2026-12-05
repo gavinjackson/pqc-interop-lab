@@ -1,0 +1,41 @@
+command: make test
+timestamp: 2026-12-05T06:22:53Z
+
+python3 -m unittest discover -s tests
+E.........................E..........................................
+======================================================================
+ERROR: test_capture (unittest.loader._FailedTest.test_capture)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_capture
+Traceback (most recent call last):
+  File "/home/gavinj/.hermes/tools/python-3.14.9+20261021-linux-x64/lib/python3.14/unittest/loader.py", line 433, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "/home/gavinj/.hermes/tools/python-3.14.9+20261021-linux-x64/lib/python3.14/unittest/loader.py", line 374, in _get_module_from_name
+    __import__(name)
+    ~~~~~~~~~~^^^^^^
+  File "/home/gavinj/pqc-interop-lab/tests/test_capture.py", line 11, in <module>
+    from pqc_check import capture
+ImportError: cannot import name 'capture' from 'pqc_check' (/home/gavinj/pqc-interop-lab/src/pqc_check/__init__.py)
+
+
+======================================================================
+ERROR: test_pcap (unittest.loader._FailedTest.test_pcap)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_pcap
+Traceback (most recent call last):
+  File "/home/gavinj/.hermes/tools/python-3.14.9+20261021-linux-x64/lib/python3.14/unittest/loader.py", line 433, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "/home/gavinj/.hermes/tools/python-3.14.9+20261021-linux-x64/lib/python3.14/unittest/loader.py", line 374, in _get_module_from_name
+    __import__(name)
+    ~~~~~~~~~~^^^^^^
+  File "/home/gavinj/pqc-interop-lab/tests/test_pcap.py", line 13, in <module>
+    from pqc_check import pcap
+ImportError: cannot import name 'pcap' from 'pqc_check' (/home/gavinj/pqc-interop-lab/src/pqc_check/__init__.py)
+
+
+----------------------------------------------------------------------
+Ran 69 tests in 0.102s
+
+FAILED (errors=2)
+make: *** [Makefile:17: test] Error 1
+exit=2

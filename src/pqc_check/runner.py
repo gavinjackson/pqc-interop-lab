@@ -16,7 +16,9 @@ from pathlib import Path
 import re
 import shlex
 import subprocess
+import time
 
+from . import capture, pcap
 from .evaluator import Observation, evaluate
 from .matrix import Matrix, MatrixCase
 from .policy import load_policy
@@ -154,8 +156,24 @@ def _server_kex(server: str, log_line: str | None) -> str | None:
     return None if curve == "-" else curve
 
 
+def parse_case_pcap(pcap_path: Path, service: str, port: int) -> dict | None:
+    """Byte-count evidence from a per-case capture.
+
+    Returns the CaptureStats dict, or None when the capture holds no
+    parseable traffic (for example a client that never connected leaves
+    a header-only pcap). Absence of evidence is reported as None, never
+    as zeros.
+    """
+    try:
+        stats = pcap.parse_pcap(pcap_path, server_port=port,
+                                tls=(service == "tls"))
+    except pcap.PcapError:
+        return None
+    return stats.as_dict()
+
+
 def run_matrix(matrix_path: Path, policies_dir: Path, reports_dir: Path,
-               run_id: str) -> Path:
+               run_id: str, capture_enabled: bool = True) -> Path:
     """Execute every case in the matrix and write a report bundle."""
     from .matrix import load_matrix
 
@@ -170,7 +188,8 @@ def run_matrix(matrix_path: Path, policies_dir: Path, reports_dir: Path,
     results: list[CaseResult] = []
     for case in matrix.cases:
         results.append(_run_case(case, policies_dir, raw_dir,
-                                 client_versions, run_id))
+                                 client_versions, run_id,
+                                 capture_enabled=capture_enabled))
 
     policy_files = sorted(Path(policies_dir).glob("*.json"))
     manifest = {
@@ -184,6 +203,10 @@ def run_matrix(matrix_path: Path, policies_dir: Path, reports_dir: Path,
         "client_versions": {f"{client}/{tool}": version
                             for (client, tool), version
                             in sorted(client_versions.items())},
+        "capture_enabled": capture_enabled,
+        "captures": {result.case_id: {"path": result.pcap_path,
+                                      "sha256": result.pcap_sha256}
+                     for result in results if result.pcap_path},
     }
     (run_dir / "manifest.json").write_text(
         json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
@@ -197,7 +220,7 @@ def run_matrix(matrix_path: Path, policies_dir: Path, reports_dir: Path,
 
 def _run_case(case: MatrixCase, policies_dir: Path, raw_dir: Path,
               client_versions: dict[tuple[str, str], str],
-              run_id: str) -> CaseResult:
+              run_id: str, capture_enabled: bool = True) -> CaseResult:
     policy = load_policy(Path(policies_dir) / f"{case.policy}.json")
     command = build_probe_command(case, run_id)
     scheme = "https" if case.service == "tls" else "ssh"
@@ -206,10 +229,29 @@ def _run_case(case: MatrixCase, policies_dir: Path, raw_dir: Path,
     evidence_sources = [f"raw/{case.case_id}.log", f"raw/{case.case_id}.meta.json"]
 
     started = datetime.now(timezone.utc)
+    pcap_file = raw_dir / f"{case.case_id}.pcap"
+    capture_error = None
+    cap_name = capture.capture_name(run_id, case.case_id)
+    if capture_enabled:
+        try:
+            capture.start(cap_name, f"lab-client-{case.client}", raw_dir,
+                          pcap_file.name, case.port)
+        except capture.CaptureError as error:
+            # A capture failure never changes a verdict; it just means
+            # this case has no pcap evidence.
+            capture_error = str(error)
     try:
-        exit_code, output = _docker_exec(case.client, command)
-    except (OSError, subprocess.TimeoutExpired) as error:
-        exit_code, output = -1, f"runner failed to execute probe: {error}"
+        try:
+            exit_code, output = _docker_exec(case.client, command)
+        except (OSError, subprocess.TimeoutExpired) as error:
+            exit_code, output = -1, f"runner failed to execute probe: {error}"
+    finally:
+        if capture_enabled and capture_error is None:
+            # Give tcpdump a moment to drain its ring buffer, then stop
+            # with SIGTERM so the pcap trailer is flushed. The sidecar
+            # runs with --rm and removes itself.
+            time.sleep(1)
+            capture.stop(cap_name)
     finished = datetime.now(timezone.utc)
 
     (raw_dir / f"{case.case_id}.log").write_text(output, encoding="utf-8")
@@ -232,6 +274,19 @@ def _run_case(case: MatrixCase, policies_dir: Path, raw_dir: Path,
             (raw_dir / f"{case.case_id}.server.log").write_text(
                 server_line + "\n", encoding="utf-8")
             evidence_sources.append(f"raw/{case.case_id}.server.log")
+
+    pcap_rel = None
+    pcap_sha256 = None
+    traffic_bytes = None
+    if capture_enabled and capture_error is None and pcap_file.exists():
+        pcap_rel = f"raw/{pcap_file.name}"
+        pcap_sha256 = sha256_file(pcap_file)
+        traffic_bytes = parse_case_pcap(pcap_file, case.service, case.port)
+        evidence_sources.append(pcap_rel)
+        meta["pcap"] = {"path": pcap_rel, "sha256": pcap_sha256,
+                        "parsed": traffic_bytes is not None}
+    if capture_error:
+        meta["capture_error"] = capture_error
     (raw_dir / f"{case.case_id}.meta.json").write_text(
         json.dumps(meta, indent=2) + "\n", encoding="utf-8")
 
@@ -246,7 +301,9 @@ def _run_case(case: MatrixCase, policies_dir: Path, raw_dir: Path,
             key_exchange=None, authentication=None, protocol=None,
             cipher=None, status="INCONCLUSIVE",
             reason=f"probe failed or output unrecognised: {parsed.detail}",
-            evidence_sources=evidence_sources)
+            evidence_sources=evidence_sources,
+            pcap_path=pcap_rel, pcap_sha256=pcap_sha256,
+            traffic_bytes=traffic_bytes)
 
     observation = Observation(
         connection=parsed.classification,
@@ -281,7 +338,9 @@ def _run_case(case: MatrixCase, policies_dir: Path, raw_dir: Path,
         authentication=parsed.authentication,
         protocol=parsed.protocol, cipher=parsed.cipher,
         status=status, reason=reason,
-        evidence_sources=evidence_sources)
+        evidence_sources=evidence_sources,
+        pcap_path=pcap_rel, pcap_sha256=pcap_sha256,
+        traffic_bytes=traffic_bytes)
 
 
 def run_case_summary(results: list[CaseResult]) -> dict[str, str]:

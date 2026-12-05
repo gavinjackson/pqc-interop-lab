@@ -14,7 +14,9 @@ import unittest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from pqc_check.matrix import MatrixCase
-from pqc_check.runner import build_probe_command, probe_path
+from pqc_check.runner import build_probe_command, parse_case_pcap, probe_path
+
+FIXTURES = Path(__file__).resolve().parent / "fixtures"
 
 
 def _case(**overrides) -> MatrixCase:
@@ -59,6 +61,37 @@ class ProbePathTests(unittest.TestCase):
         first = build_probe_command(_case(), run_id="run-A")
         second = build_probe_command(_case(), run_id="run-B")
         self.assertNotEqual(first, second)
+
+
+class CasePcapTests(unittest.TestCase):
+    """parse_case_pcap turns a per-case capture into report evidence."""
+
+    def test_tls_fixture_yields_byte_counts(self):
+        traffic = parse_case_pcap(
+            FIXTURES / "tls-success-hybrid-u2604.pcap", "tls", 9443)
+        self.assertIsNotNone(traffic)
+        self.assertEqual(traffic["packets"], 15)
+        self.assertEqual(traffic["client_to_server"]["total"], 1651)
+        self.assertEqual(traffic["server_to_client"]["total"], 3556)
+        self.assertEqual(traffic["server_to_client"]["handshake"], 1221)
+
+    def test_ssh_fixture_has_no_tls_record_fields(self):
+        traffic = parse_case_pcap(
+            FIXTURES / "ssh-mlkem-success-u2604.pcap", "ssh", 2222)
+        self.assertIsNotNone(traffic)
+        self.assertEqual(traffic["client_to_server"]["total"], 3030)
+        self.assertIsNone(traffic["client_to_server"]["handshake"])
+
+    def test_empty_capture_is_not_evidence(self):
+        # A client that never connected (e.g. UNSUPPORTED cases) leaves a
+        # header-only pcap. That is an absence of evidence, not zeros.
+        import struct
+        import tempfile
+        header = struct.pack("<IHHiIII", 0xA1B2C3D4, 2, 4, 0, 0, 65535, 276)
+        with tempfile.NamedTemporaryFile(suffix=".pcap") as handle:
+            handle.write(header)
+            handle.flush()
+            self.assertIsNone(parse_case_pcap(Path(handle.name), "tls", 9443))
 
 
 if __name__ == "__main__":

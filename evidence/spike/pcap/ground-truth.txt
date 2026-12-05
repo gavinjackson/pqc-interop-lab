@@ -1,0 +1,51 @@
+pcap ground truth (Phase 2 item 2 spike, 2026-12-05)
+=====================================================
+
+Captures: tcpdump 4.99.6 / libpcap 1.10.6 in pqc-interop-lab-capture
+(ubuntu:26.04), `docker run --network container:lab-client-u2604
+--cap-add NET_RAW --cap-add NET_ADMIN ... tcpdump -i any -nn -s0 -w
+/capture/<name>.pcap tcp and port <port>`. Link layer: LINUX_SLL2
+(libpcap 1.10 default for -i any). Started before the probe, stopped
+with SIGTERM after; one capture per probe, scoped to the client's
+network namespace.
+
+Ground truth below was derived with host tcpdump 4.99.6 (-nn -v length
+listings, and -X hex for the TLS record headers). The parser's tests
+assert these numbers.
+
+tls-success-hybrid-u2604.pcap  (openssl s_client -> nginx:9443, hybrid default)
+  sha256: 71502bcfef59f69e48e3f4c47ac3a9793842c80c3f026722d0c712243e4872ef
+  packets: 15
+  client->server payload: 1547 + 80 + 24 = 1651 bytes
+    record walk: 16 03 01 06 06  ClientHello (22), 5+1542=1547
+                 14 03 03 00 01 01  compat CCS (20), 6 bytes
+                 17 03 03 ...  application_data (23): 74 + 24 = 98
+  server->client payload: 2982 + 287 + 287 = 3556 bytes
+    record walk: 16 03 03 04 ba  ServerHello (22), 5+1210=1215
+                 14 03 03 00 01 01  compat CCS (20), 6 bytes
+                 17 03 03 ...  application_data (23): 32+1241+414+74+287+287=2335
+  => c2s handshake=1553 alert=0 appdata=98; s2c handshake=1221 alert=0 appdata=2335
+  (Both sides send a TLS 1.3 middlebox-compat CCS; it is counted as
+  handshake bytes. Encrypted post-ServerHello records are only visible
+  on the wire as application_data.)
+
+tls-rejected-handshake-failure-u2604.pcap  (s_client -groups X25519 -> nginx:9444)
+  sha256: 43db95cc42661f9d4c0535334f81741b4509f6f0ea4b1866ae79d6d12d911854
+  packets: 10
+  client->server payload: 313 bytes
+    record: 16 03 01 01 34  -> handshake (22), len 0x0134=308, 5+308=313
+  server->client payload: 7 bytes
+    record: 15 03 03 00 02 02 28  -> alert (21), len 2, fatal(2)
+            handshake_failure(0x28=40)  (matches "SSL alert number 40" in the
+            client transcript evidence/spike/s_client-classical-vs-nginx-hybrid-required.txt)
+  => c2s handshake=313; s2c alert=7
+
+ssh-mlkem-success-u2604.pcap  (ssh -p 2222 lab@sshd, mlkem kex, auth refused)
+  sha256: da398ce157e8504b493ed4a6c328c7c0b6df0c68e9d22f4aa0596281af4aaf94
+  packets: 23
+  client->server payload: 42+1568+1232+84+44+60 = 3030 bytes
+  server->client payload: 42+1016+1580+44+280 = 2962 bytes
+  no TLS records: TLS fields must come back None
+
+Note: the hybrid ClientHello is 1547 bytes on the wire vs 313 for a
+classical X25519-only ClientHello - the ML-KEM-768 key share dominates.

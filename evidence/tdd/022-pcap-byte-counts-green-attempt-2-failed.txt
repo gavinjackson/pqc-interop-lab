@@ -1,0 +1,21 @@
+command: make test
+timestamp: 2026-12-05T06:26:37Z
+
+python3 -m unittest discover -s tests
+................................E.....................................................
+======================================================================
+ERROR: test_unparseable_stream_yields_none_tls_fields (test_pcap.MalformedPcapTests.test_unparseable_stream_yields_none_tls_fields)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/gavinj/pqc-interop-lab/tests/test_pcap.py", line 122, in test_unparseable_stream_yields_none_tls_fields
+    stats = pcap.parse_pcap(path, server_port=443)
+  File "/home/gavinj/pqc-interop-lab/src/pqc_check/pcap.py", line 213, in parse_pcap
+    raise PcapError(f"{path}: no packets from server port {server_port}")
+pqc_check.pcap.PcapError: /home/gavinj/.hermes/cache/scratch/tmpynytiis1.pcap: no packets from server port 443
+
+----------------------------------------------------------------------
+Ran 86 tests in 0.108s
+
+FAILED (errors=1)
+make: *** [Makefile:17: test] Error 1
+exit=2

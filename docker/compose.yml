@@ -72,6 +72,14 @@ services:
       timeout: 5s
       retries: 12
 
+  # Build vehicle for the per-case capture sidecar. The runner starts it with
+  # `docker run --network container:lab-client-<client>` per case; it never
+  # joins the lab network itself, so it sits behind an inactive profile.
+  capture:
+    build: ./capture
+    image: pqc-interop-lab-capture
+    profiles: ["capture"]
+
   client-u2604:
     build:
       context: ./client-u2604

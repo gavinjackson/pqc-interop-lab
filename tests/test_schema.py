@@ -18,7 +18,19 @@ class SchemaTests(unittest.TestCase):
         schema = json.loads(SCHEMA_PATH.read_text())
         report = build_report([result()], "run-1", "2026-12-05T00:00:00Z")
         jsonschema.Draft202012Validator(schema).validate(report)
-        self.assertEqual(schema["properties"]["schema_version"]["const"], "1.0")
+        self.assertEqual(schema["properties"]["schema_version"]["const"], "1.1")
+
+    def test_schema_rejects_result_missing_pcap_evidence_fields(self):
+        import jsonschema
+
+        schema = json.loads(SCHEMA_PATH.read_text())
+        report = build_report([result()], "run-1", "2026-12-05T00:00:00Z")
+        for field in ("pcap_path", "pcap_sha256", "traffic_bytes"):
+            row_report = build_report([result()], "run-1", "2026-12-05T00:00:00Z")
+            del row_report["results"][0][field]
+            with self.assertRaises(jsonschema.ValidationError):
+                jsonschema.Draft202012Validator(schema).validate(row_report)
+        jsonschema.Draft202012Validator(schema).validate(report)
 
     def test_schema_rejects_result_without_negotiation_evidence_fields(self):
         import jsonschema

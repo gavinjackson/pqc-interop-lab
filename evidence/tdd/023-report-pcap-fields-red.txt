@@ -1,0 +1,119 @@
+command: make test
+timestamp: 2026-12-05T06:34:43Z
+python3 -m unittest discover -s tests
+................................................................EEEE......FE.FE........
+======================================================================
+ERROR: test_console_line_shows_traffic_bytes_when_present (test_report.PcapEvidenceTests.test_console_line_shows_traffic_bytes_when_present)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/gavinj/pqc-interop-lab/tests/test_report.py", line 137, in test_console_line_shows_traffic_bytes_when_present
+    [replace(result(), pcap_path="raw/case-1.pcap",
+     ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+             pcap_sha256=PCAP_SHA, traffic_bytes=TRAFFIC)],
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/gavinj/.hermes/tools/python-3.14.9+20261021-linux-x64/lib/python3.14/dataclasses.py", line 1779, in replace
+    return _replace(obj, **changes)
+  File "/home/gavinj/.hermes/tools/python-3.14.9+20261021-linux-x64/lib/python3.14/dataclasses.py", line 1813, in _replace
+    return self.__class__(**changes)
+           ~~~~~~~~~~~~~~^^^^^^^^^^^
+TypeError: CaseResult.__init__() got an unexpected keyword argument 'pcap_path'
+
+======================================================================
+ERROR: test_pcap_fields_default_to_explicit_nulls (test_report.PcapEvidenceTests.test_pcap_fields_default_to_explicit_nulls)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/gavinj/pqc-interop-lab/tests/test_report.py", line 114, in test_pcap_fields_default_to_explicit_nulls
+    self.assertIsNone(row["pcap_path"])
+                      ~~~^^^^^^^^^^^^^
+KeyError: 'pcap_path'
+
+======================================================================
+ERROR: test_report_carries_pcap_evidence_when_present (test_report.PcapEvidenceTests.test_report_carries_pcap_evidence_when_present)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/gavinj/pqc-interop-lab/tests/test_report.py", line 119, in test_report_carries_pcap_evidence_when_present
+    row = replace(result(), pcap_path="raw/case-1.pcap",
+          ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                  pcap_sha256=PCAP_SHA, traffic_bytes=TRAFFIC).to_dict()
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/gavinj/.hermes/tools/python-3.14.9+20261021-linux-x64/lib/python3.14/dataclasses.py", line 1779, in replace
+    return _replace(obj, **changes)
+  File "/home/gavinj/.hermes/tools/python-3.14.9+20261021-linux-x64/lib/python3.14/dataclasses.py", line 1813, in _replace
+    return self.__class__(**changes)
+           ~~~~~~~~~~~~~~^^^^^^^^^^^
+TypeError: CaseResult.__init__() got an unexpected keyword argument 'pcap_path'
+
+======================================================================
+ERROR: test_semantic_digest_ignores_pcap_evidence (test_report.PcapEvidenceTests.test_semantic_digest_ignores_pcap_evidence)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/gavinj/pqc-interop-lab/tests/test_report.py", line 128, in test_semantic_digest_ignores_pcap_evidence
+    [replace(result(), pcap_path="raw/case-1.pcap",
+     ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+             pcap_sha256=PCAP_SHA, traffic_bytes=TRAFFIC)],
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/gavinj/.hermes/tools/python-3.14.9+20261021-linux-x64/lib/python3.14/dataclasses.py", line 1779, in replace
+    return _replace(obj, **changes)
+  File "/home/gavinj/.hermes/tools/python-3.14.9+20261021-linux-x64/lib/python3.14/dataclasses.py", line 1813, in _replace
+    return self.__class__(**changes)
+           ~~~~~~~~~~~~~~^^^^^^^^^^^
+TypeError: CaseResult.__init__() got an unexpected keyword argument 'pcap_path'
+
+======================================================================
+ERROR: test_runner (unittest.loader._FailedTest.test_runner)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_runner
+Traceback (most recent call last):
+  File "/home/gavinj/.hermes/tools/python-3.14.9+20261021-linux-x64/lib/python3.14/unittest/loader.py", line 433, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "/home/gavinj/.hermes/tools/python-3.14.9+20261021-linux-x64/lib/python3.14/unittest/loader.py", line 374, in _get_module_from_name
+    __import__(name)
+    ~~~~~~~~~~^^^^^^
+  File "/home/gavinj/pqc-interop-lab/tests/test_runner.py", line 17, in <module>
+    from pqc_check.runner import build_probe_command, parse_case_pcap, probe_path
+ImportError: cannot import name 'parse_case_pcap' from 'pqc_check.runner' (/home/gavinj/pqc-interop-lab/src/pqc_check/runner.py)
+
+
+======================================================================
+ERROR: test_schema_rejects_result_missing_pcap_evidence_fields (test_schema.SchemaTests.test_schema_rejects_result_missing_pcap_evidence_fields)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/gavinj/pqc-interop-lab/tests/test_schema.py", line 30, in test_schema_rejects_result_missing_pcap_evidence_fields
+    del row_report["results"][0][field]
+        ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^
+KeyError: 'pcap_path'
+
+======================================================================
+FAIL: test_write_reports_emits_all_required_formats (test_report.ReportTests.test_write_reports_emits_all_required_formats)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/gavinj/pqc-interop-lab/tests/test_report.py", line 97, in test_write_reports_emits_all_required_formats
+    self.assertEqual(loaded["schema_version"], "1.1")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: '1.0' != '1.1'
+- 1.0
+?   ^
++ 1.1
+?   ^
+
+
+======================================================================
+FAIL: test_report_validates_against_versioned_json_schema (test_schema.SchemaTests.test_report_validates_against_versioned_json_schema)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/gavinj/pqc-interop-lab/tests/test_schema.py", line 21, in test_report_validates_against_versioned_json_schema
+    self.assertEqual(schema["properties"]["schema_version"]["const"], "1.1")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: '1.0' != '1.1'
+- 1.0
+?   ^
++ 1.1
+?   ^
+
+
+----------------------------------------------------------------------
+Ran 87 tests in 0.210s
+
+FAILED (failures=2, errors=6)
+make: *** [Makefile:17: test] Error 1
+exit=2

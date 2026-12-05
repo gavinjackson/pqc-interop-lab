@@ -91,7 +91,8 @@ def cmd_doctor(_args) -> int:
     present = set(images.stdout.split())
     for image in ("pqc-interop-lab-nginx", "pqc-interop-lab-apache",
                   "pqc-interop-lab-sshd", "pqc-interop-lab-client-u2604",
-                  "pqc-interop-lab-client-u2204"):
+                  "pqc-interop-lab-client-u2204",
+                  "pqc-interop-lab-capture"):
         healthy &= _check(f"image {image}", image in present,
                           "built" if image in present else "run: make up")
 
@@ -105,6 +106,13 @@ def cmd_up(_args) -> int:
          "up", "-d", "--build", "--wait"])
     if result.returncode != 0:
         return result.returncode
+    # The capture sidecar sits behind a compose profile, so a plain
+    # `up` does not build it. Build it here so `matrix` can capture.
+    build = subprocess.run(
+        ["docker", "compose", "-f", str(COMPOSE_FILE),
+         "--profile", "capture", "build", "capture"])
+    if build.returncode != 0:
+        return build.returncode
     return subprocess.run(
         ["docker", "compose", "-f", str(COMPOSE_FILE), "ps"]).returncode
 
@@ -120,7 +128,9 @@ def cmd_matrix(args) -> int:
     run_id = args.run_id or datetime.now(timezone.utc).strftime(
         "run-%Y%m%dT%H%M%SZ")
     try:
-        run_dir = run_matrix(MATRIX_FILE, POLICIES_DIR, REPORTS_DIR, run_id)
+        run_dir = run_matrix(MATRIX_FILE, POLICIES_DIR, REPORTS_DIR, run_id,
+                             capture_enabled=not getattr(args, "no_capture",
+                                                         False))
     except (MatrixError, PolicyError) as error:
         print(f"matrix aborted: {error}", file=sys.stderr)
         return 1
@@ -234,6 +244,8 @@ def build_parser() -> argparse.ArgumentParser:
     sub.add_parser("test", help="run the unit test suite")
     matrix = sub.add_parser("matrix", help="run the test matrix")
     matrix.add_argument("--run-id", default=None)
+    matrix.add_argument("--no-capture", action="store_true",
+                        help="skip per-case packet capture")
     report = sub.add_parser("report", help="validate and render latest run")
     report.add_argument("--run-dir", default=None)
     validate = sub.add_parser("validate", help="validate a results.json")

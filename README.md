@@ -42,11 +42,15 @@ exact confirmation phrase `destroy pqc-interop-lab`.
   `schema_version: "1.0"`.
 - **Matrix** (`matrix/matrix.json`): versioned case list; the port map is
   the profile matrix.
-- **Reports** (`reports/<run-id>/`): `results.json` validated against
-  `schemas/result-summary.schema.json`, plus `console.txt`, `junit.xml`,
-  `report.html`, a `manifest.json` (git commit, matrix/policy SHA-256,
-  genuine tool versions), and `raw/` - the unmodified client transcripts and
-  server log lines behind every verdict.
+- **Reports** (`reports/<run-id>/`): `results.json` (report schema
+  `1.1`) validated against `schemas/result-summary.schema.json`, plus
+  `console.txt`, `junit.xml`, `report.html`, a `manifest.json` (git
+  commit, matrix/policy SHA-256, genuine tool versions, per-case pcap
+  SHA-256s), and `raw/` - the unmodified client transcripts, server log
+  lines and per-case packet captures behind every verdict. Each case
+  records its pcap path, SHA-256 and TLS record byte counts (explicit
+  nulls when capture is disabled with `--no-capture`); byte counts are
+  evidence only and excluded from the repeatability digest.
 
 ## Statuses
 
