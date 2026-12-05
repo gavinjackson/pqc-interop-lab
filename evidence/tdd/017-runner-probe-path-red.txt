@@ -1,0 +1,20 @@
+# 017-runner-probe-path-red: PYTHONPATH=src python3 -m unittest tests.test_runner
+# date: 2026-12-05T02:24:33Z
+E
+======================================================================
+ERROR: test_runner (unittest.loader._FailedTest.test_runner)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_runner
+Traceback (most recent call last):
+  File "/home/gavinj/.hermes/tools/python-3.14.9+20261021-linux-x64/lib/python3.14/unittest/loader.py", line 141, in loadTestsFromName
+    module = __import__(module_name)
+  File "/home/gavinj/pqc-interop-lab/tests/test_runner.py", line 17, in <module>
+    from pqc_check.runner import build_probe_command, probe_path
+ImportError: cannot import name 'probe_path' from 'pqc_check.runner' (/home/gavinj/pqc-interop-lab/src/pqc_check/runner.py)
+
+
+----------------------------------------------------------------------
+Ran 1 test in 0.000s
+
+FAILED (errors=1)
+exit=1

@@ -199,10 +199,15 @@ def cmd_down(_args) -> int:
 
 
 def cmd_destroy(args) -> int:
-    if args.confirm != DESTROY_CONFIRMATION:
-        print("refused: pass --confirm "
-              f"'{DESTROY_CONFIRMATION}' to destroy lab containers, "
-              "network and the PKI volume", file=sys.stderr)
+    confirmation = args.confirm
+    if confirmation is None:
+        print("This removes all lab containers, the network and the PKI "
+              "volume. Reports on the host are kept.")
+        confirmation = input(
+            f"Type '{DESTROY_CONFIRMATION}' to proceed: ").strip()
+    if confirmation != DESTROY_CONFIRMATION:
+        print("refused: confirmation phrase did not match "
+              f"'{DESTROY_CONFIRMATION}'", file=sys.stderr)
         return 1
     result = _compose("down", "-v", "--remove-orphans")
     print("destroyed lab containers, network and pki volume; "

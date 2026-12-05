@@ -25,9 +25,9 @@ report:
 down:
 	$(CLI) down
 
-# Refuses to run without the explicit confirmation phrase.
+# Interactive: the CLI prompts for the confirmation phrase.
 destroy:
-	$(CLI) destroy --confirm "destroy pqc-interop-lab"
+	$(CLI) destroy
 
 e2e:
 	$(CLI) e2e

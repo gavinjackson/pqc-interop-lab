@@ -1,0 +1,8 @@
+# 018-runner-probe-path-green: PYTHONPATH=src python3 -m unittest discover -s tests
+# date: 2026-12-05T02:25:36Z
+............................................................
+----------------------------------------------------------------------
+Ran 60 tests in 0.093s
+
+OK
+exit=0

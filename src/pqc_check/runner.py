@@ -61,8 +61,19 @@ def resolve_client_versions(matrix: Matrix) -> dict[tuple[str, str], str]:
     return versions
 
 
-def build_probe_command(case: MatrixCase) -> str:
-    probe_path = f"/probe-{case.case_id}"
+def probe_path(run_id: str, case_id: str) -> str:
+    """Run-scoped request path for a probe.
+
+    Lab containers persist between runs, so a path that only embeds the
+    case id would appear in server logs from earlier runs. Run-scoping the
+    path means server-log corroboration can only ever match a line
+    produced by this run, never a stale one.
+    """
+    return f"/probe/{run_id}/{case_id}"
+
+
+def build_probe_command(case: MatrixCase, run_id: str) -> str:
+    path = probe_path(run_id, case.case_id)
     groups = case.options.get("groups")
     tls_version = case.options.get("tls_version")
 
@@ -76,13 +87,13 @@ def build_probe_command(case: MatrixCase) -> str:
             args.append("-tls1_3")
         elif tls_version == "1.2":
             args.append("-tls1_2")
-        request = (f"GET {probe_path} HTTP/1.1\\r\\nHost: {case.host}"
+        request = (f"GET {path} HTTP/1.1\\r\\nHost: {case.host}"
                    f"\\r\\nConnection: close\\r\\n\\r\\n")
         return f"printf '{request}' | {' '.join(args)} 2>&1; echo \"exit=$?\""
 
     if case.client_tool == "curl":
         args = ["timeout 25 curl -sv --cacert /pki/ca.crt",
-                f"https://{case.host}:{case.port}{probe_path} -o /dev/null"]
+                f"https://{case.host}:{case.port}{path} -o /dev/null"]
         if groups:
             args += ["--curves", groups]
         if tls_version == "1.2":
@@ -159,7 +170,7 @@ def run_matrix(matrix_path: Path, policies_dir: Path, reports_dir: Path,
     results: list[CaseResult] = []
     for case in matrix.cases:
         results.append(_run_case(case, policies_dir, raw_dir,
-                                 client_versions))
+                                 client_versions, run_id))
 
     policy_files = sorted(Path(policies_dir).glob("*.json"))
     manifest = {
@@ -185,9 +196,10 @@ def run_matrix(matrix_path: Path, policies_dir: Path, reports_dir: Path,
 
 
 def _run_case(case: MatrixCase, policies_dir: Path, raw_dir: Path,
-              client_versions: dict[tuple[str, str], str]) -> CaseResult:
+              client_versions: dict[tuple[str, str], str],
+              run_id: str) -> CaseResult:
     policy = load_policy(Path(policies_dir) / f"{case.policy}.json")
-    command = build_probe_command(case)
+    command = build_probe_command(case, run_id)
     scheme = "https" if case.service == "tls" else "ssh"
     target = f"{scheme}://{case.host}:{case.port}"
     client_label = f"{case.client_tool} ({case.client})"
@@ -212,10 +224,10 @@ def _run_case(case: MatrixCase, policies_dir: Path, raw_dir: Path,
         "finished": finished.isoformat(),
     }
 
-    probe_path = f"/probe-{case.case_id}"
+    path = probe_path(run_id, case.case_id)
     server_line = None
     if case.service == "tls":
-        server_line = _fetch_server_log(case.server, probe_path)
+        server_line = _fetch_server_log(case.server, path)
         if server_line:
             (raw_dir / f"{case.case_id}.server.log").write_text(
                 server_line + "\n", encoding="utf-8")
