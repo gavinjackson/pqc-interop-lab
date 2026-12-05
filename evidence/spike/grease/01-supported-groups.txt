@@ -1,0 +1,11 @@
+# evidence captured 2026-12-05T08:44:40Z UTC, lab-spike-grease-07, client image pqc-interop-lab-client-u2604 (ubuntu:26.04, stock openssl)
+OpenSSL 3.5.5 27 Jan 2026 (Library: OpenSSL 3.5.5 27 Jan 2026)
+
+## openssl s_client -help (group-related options)
+ -srp_moregroups            (deprecated) Tolerate other than the known g N values.
+ -groups val                Groups to advertise (colon-separated list)
+ -curves val                Groups to advertise (colon-separated list)
+ -named_curve val           Elliptic curve used for ECDHE (server-side only)
+
+## openssl list -tls-groups (complete built-in group namespace)
+secp256r1:secp384r1:secp521r1:x25519:x448:brainpoolP256r1tls13:brainpoolP384r1tls13:brainpoolP512r1tls13:ffdhe2048:ffdhe3072:ffdhe4096:ffdhe6144:ffdhe8192:MLKEM512:MLKEM768:MLKEM1024:SecP256r1MLKEM768:X25519MLKEM768:SecP384r1MLKEM1024

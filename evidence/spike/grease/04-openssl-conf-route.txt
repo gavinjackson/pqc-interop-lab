@@ -1,0 +1,16 @@
+# evidence captured 2026-12-05T08:44:41Z UTC, lab-spike-grease-07, client image pqc-interop-lab-client-u2604 (ubuntu:26.04, stock openssl)
+OpenSSL 3.5.5 27 Jan 2026 (Library: OpenSSL 3.5.5 27 Jan 2026)
+
+## Config control: OPENSSL_CONF with [openssl] Groups=secp256r1 (should force P-256 keyshare if config applies)
+        extension_type=key_share(51), length=1258
+            NamedGroup: X25519MLKEM768 (4588)
+            NamedGroup: ecdh_x25519 (29)
+        extension_type=key_share(51), length=1124
+            NamedGroup: X25519MLKEM768 (4588)
+
+## Config experiment: OPENSSL_CONF with [openssl] Groups=0x0A0A
+        extension_type=key_share(51), length=1258
+            NamedGroup: X25519MLKEM768 (4588)
+            NamedGroup: ecdh_x25519 (29)
+        extension_type=key_share(51), length=1124
+            NamedGroup: X25519MLKEM768 (4588)
