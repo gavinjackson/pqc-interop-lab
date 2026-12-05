@@ -1,0 +1,149 @@
+command: PYTHONPATH=src python3 -m unittest discover -s tests
+utc: 2026-12-05T04:22:18Z
+EEE..........EEFF............EEEEFEE...............................
+======================================================================
+ERROR: test_rejection_with_matching_alert_passes (test_evaluator.AlertAssertionTests.test_rejection_with_matching_alert_passes)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/gavinj/pqc-interop-lab/tests/test_evaluator.py", line 95, in test_rejection_with_matching_alert_passes
+    observation(connection="rejected", key_exchange=None,
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                authentication=None, alert="handshake_failure"),
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/gavinj/pqc-interop-lab/tests/test_evaluator.py", line 31, in observation
+    return Observation(**values)
+TypeError: Observation.__init__() got an unexpected keyword argument 'alert'
+
+======================================================================
+ERROR: test_rejection_with_wrong_alert_fails (test_evaluator.AlertAssertionTests.test_rejection_with_wrong_alert_fails)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/gavinj/pqc-interop-lab/tests/test_evaluator.py", line 104, in test_rejection_with_wrong_alert_fails
+    observation(connection="rejected", key_exchange=None,
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                authentication=None, alert="protocol_version"),
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/gavinj/pqc-interop-lab/tests/test_evaluator.py", line 31, in observation
+    return Observation(**values)
+TypeError: Observation.__init__() got an unexpected keyword argument 'alert'
+
+======================================================================
+ERROR: test_rejection_without_alert_evidence_is_inconclusive (test_evaluator.AlertAssertionTests.test_rejection_without_alert_evidence_is_inconclusive)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/gavinj/pqc-interop-lab/tests/test_evaluator.py", line 113, in test_rejection_without_alert_evidence_is_inconclusive
+    observation(connection="rejected", key_exchange=None,
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                authentication=None, alert=None),
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/gavinj/pqc-interop-lab/tests/test_evaluator.py", line 31, in observation
+    return Observation(**values)
+TypeError: Observation.__init__() got an unexpected keyword argument 'alert'
+
+======================================================================
+ERROR: test_expected_alert_accepted_on_rejection_case (test_matrix.ExpectedAlertTests.test_expected_alert_accepted_on_rejection_case)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/gavinj/pqc-interop-lab/tests/test_matrix.py", line 86, in test_expected_alert_accepted_on_rejection_case
+    self.assertEqual("handshake_failure", matrix.cases[0].expected_alert)
+                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'MatrixCase' object has no attribute 'expected_alert'
+
+======================================================================
+ERROR: test_expected_alert_defaults_to_none (test_matrix.ExpectedAlertTests.test_expected_alert_defaults_to_none)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/gavinj/pqc-interop-lab/tests/test_matrix.py", line 90, in test_expected_alert_defaults_to_none
+    self.assertIsNone(matrix.cases[0].expected_alert)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'MatrixCase' object has no attribute 'expected_alert'
+
+======================================================================
+ERROR: test_curl_rejection_reports_handshake_failure_alert (test_probes.AlertExtractionTests.test_curl_rejection_reports_handshake_failure_alert)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/gavinj/pqc-interop-lab/tests/test_probes.py", line 123, in test_curl_rejection_reports_handshake_failure_alert
+    self.assertEqual("handshake_failure", result.alert)
+                                          ^^^^^^^^^^^^
+AttributeError: 'ProbeResult' object has no attribute 'alert'
+
+======================================================================
+ERROR: test_s_client_apache_handshake_failure_alert (test_probes.AlertExtractionTests.test_s_client_apache_handshake_failure_alert)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/gavinj/pqc-interop-lab/tests/test_probes.py", line 109, in test_s_client_apache_handshake_failure_alert
+    self.assertEqual("handshake_failure", result.alert)
+                                          ^^^^^^^^^^^^
+AttributeError: 'ProbeResult' object has no attribute 'alert'
+
+======================================================================
+ERROR: test_s_client_handshake_failure_alert (test_probes.AlertExtractionTests.test_s_client_handshake_failure_alert)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/gavinj/pqc-interop-lab/tests/test_probes.py", line 99, in test_s_client_handshake_failure_alert
+    self.assertEqual("handshake_failure", result.alert)
+                                          ^^^^^^^^^^^^
+AttributeError: 'ProbeResult' object has no attribute 'alert'
+
+======================================================================
+ERROR: test_s_client_protocol_version_alert (test_probes.AlertExtractionTests.test_s_client_protocol_version_alert)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/gavinj/pqc-interop-lab/tests/test_probes.py", line 104, in test_s_client_protocol_version_alert
+    self.assertEqual("protocol_version", result.alert)
+                                         ^^^^^^^^^^^^
+AttributeError: 'ProbeResult' object has no attribute 'alert'
+
+======================================================================
+ERROR: test_ssh_rejection_has_no_tls_alert (test_probes.AlertExtractionTests.test_ssh_rejection_has_no_tls_alert)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/gavinj/pqc-interop-lab/tests/test_probes.py", line 128, in test_ssh_rejection_has_no_tls_alert
+    self.assertIsNone(result.alert)
+                      ^^^^^^^^^^^^
+AttributeError: 'ProbeResult' object has no attribute 'alert'
+
+======================================================================
+ERROR: test_success_transcript_has_no_alert (test_probes.AlertExtractionTests.test_success_transcript_has_no_alert)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/gavinj/pqc-interop-lab/tests/test_probes.py", line 118, in test_success_transcript_has_no_alert
+    self.assertIsNone(result.alert)
+                      ^^^^^^^^^^^^
+AttributeError: 'ProbeResult' object has no attribute 'alert'
+
+======================================================================
+FAIL: test_expected_alert_on_success_case_rejected (test_matrix.ExpectedAlertTests.test_expected_alert_on_success_case_rejected)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/gavinj/pqc-interop-lab/tests/test_matrix.py", line 98, in test_expected_alert_on_success_case_rejected
+    with self.assertRaisesRegex(MatrixError, "expected_alert"):
+         ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: MatrixError not raised
+
+======================================================================
+FAIL: test_unknown_alert_value_rejected (test_matrix.ExpectedAlertTests.test_unknown_alert_value_rejected)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/gavinj/pqc-interop-lab/tests/test_matrix.py", line 93, in test_unknown_alert_value_rejected
+    with self.assertRaisesRegex(MatrixError, "expected_alert"):
+         ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: MatrixError not raised
+
+======================================================================
+FAIL: test_s_client_tcp_close_without_alert (test_probes.AlertExtractionTests.test_s_client_tcp_close_without_alert)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/gavinj/pqc-interop-lab/tests/test_probes.py", line 113, in test_s_client_tcp_close_without_alert
+    self.assertEqual("rejected", result.classification)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'rejected' != 'error'
+- rejected
++ error
+
+
+----------------------------------------------------------------------
+Ran 67 tests in 0.092s
+
+FAILED (failures=3, errors=11)
+exit=1

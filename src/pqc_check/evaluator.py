@@ -15,6 +15,7 @@ class Observation:
     protocol: str | None = None
     cipher: str | None = None
     failure_reason: str | None = None
+    alert: str | None = None  # observed TLS alert name, or "tcp_close"
 
 
 @dataclass(frozen=True)
@@ -37,7 +38,10 @@ def _check_algorithm(
 
 
 def evaluate(
-    policy: Policy, observation: Observation, expected_connection: str
+    policy: Policy,
+    observation: Observation,
+    expected_connection: str,
+    expected_alert: str | None = None,
 ) -> Evaluation:
     """Return PASS/FAIL/UNSUPPORTED/INCONCLUSIVE without inference."""
     if expected_connection not in {"success", "rejected"}:
@@ -57,7 +61,24 @@ def evaluate(
         )
     if expected_connection == "rejected":
         if observation.connection == "rejected":
-            return Evaluation("PASS", "expected rejection observed")
+            if expected_alert is None:
+                return Evaluation("PASS", "expected rejection observed")
+            if observation.alert is None:
+                return Evaluation(
+                    "INCONCLUSIVE",
+                    "alert evidence is unavailable for a rejection that must "
+                    f"name alert '{expected_alert}'",
+                )
+            if observation.alert != expected_alert:
+                return Evaluation(
+                    "FAIL",
+                    f"expected alert '{expected_alert}' but observed "
+                    f"'{observation.alert}'",
+                )
+            return Evaluation(
+                "PASS",
+                f"expected rejection with alert '{expected_alert}' observed",
+            )
         return Evaluation("FAIL", "connection succeeded but rejection was required")
     if observation.connection == "rejected":
         return Evaluation(

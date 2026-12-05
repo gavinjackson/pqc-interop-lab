@@ -78,3 +78,23 @@ class LoadMatrixTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+class ExpectedAlertTests(unittest.TestCase):
+    def test_expected_alert_accepted_on_rejection_case(self):
+        matrix = load_matrix(write_tmp(document([
+            valid_case(expected="rejected", expected_alert="handshake_failure")])))
+        self.assertEqual("handshake_failure", matrix.cases[0].expected_alert)
+
+    def test_expected_alert_defaults_to_none(self):
+        matrix = load_matrix(write_tmp(document([valid_case()])))
+        self.assertIsNone(matrix.cases[0].expected_alert)
+
+    def test_unknown_alert_value_rejected(self):
+        with self.assertRaisesRegex(MatrixError, "expected_alert"):
+            load_matrix(write_tmp(document([
+                valid_case(expected="rejected", expected_alert="bad_alert")])))
+
+    def test_expected_alert_on_success_case_rejected(self):
+        with self.assertRaisesRegex(MatrixError, "expected_alert"):
+            load_matrix(write_tmp(document([
+                valid_case(expected="success", expected_alert="handshake_failure")])))

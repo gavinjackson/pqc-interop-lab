@@ -215,7 +215,7 @@ Build idempotent Compose bring-up, reference services, versioned clients, policy
 
 ### Phase 2 — scoped 2026-12-05 (agreed with Poe)
 
-In order: (1) alert-code negative assertions (a rejection must name the expected alert); (2) per-case pcap capture with a handshake byte-count table (capture container only gets `NET_RAW`/`NET_ADMIN`; pcap SHA-256 in the manifest); (3) PQC authentication axis on stock OpenSSL 3.5: pure ML-DSA-44/65/87 chains plus mixed cases, composite/hybrid certificates excluded; (4) Go client family with the toolchain version genuinely verified and pinned; (5) exactly one GREASE/unknown-group case, only if stock `openssl s_client` can express it. Stretch, only if core lands with zero INCONCLUSIVE: TLS 1.3 session resumption across hybrid key exchange.
+In order: (1) alert-code negative assertions (a rejection must name the expected alert) - **completed 2026-12-05**: rejection cases assert the observed TLS alert (`handshake_failure` / `protocol_version` / `tcp_close` vocabulary), extracted only from genuine transcripts in `evidence/spike/`; alert mismatch is FAIL, missing alert evidence is INCONCLUSIVE (TDD evidence 019/020); (2) per-case pcap capture with a handshake byte-count table (capture container only gets `NET_RAW`/`NET_ADMIN`; pcap SHA-256 in the manifest); (3) PQC authentication axis on stock OpenSSL 3.5: pure ML-DSA-44/65/87 chains plus mixed cases, composite/hybrid certificates excluded; (4) Go client family with the toolchain version genuinely verified and pinned; (5) exactly one GREASE/unknown-group case, only if stock `openssl s_client` can express it. Stretch, only if core lands with zero INCONCLUSIVE: TLS 1.3 session resumption across hybrid key exchange.
 
 ### Phase 3 — optional expansion
 

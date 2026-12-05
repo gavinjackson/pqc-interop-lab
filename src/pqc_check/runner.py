@@ -253,8 +253,10 @@ def _run_case(case: MatrixCase, policies_dir: Path, raw_dir: Path,
         key_exchange=parsed.key_exchange,
         authentication=parsed.authentication,
         protocol=parsed.protocol,
-        cipher=parsed.cipher)
-    evaluation = evaluate(policy, observation, case.expected)
+        cipher=parsed.cipher,
+        alert=parsed.alert)
+    evaluation = evaluate(
+        policy, observation, case.expected, case.expected_alert)
 
     status = evaluation.status
     reason = evaluation.reason

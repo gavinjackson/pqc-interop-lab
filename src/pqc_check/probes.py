@@ -22,8 +22,8 @@ class ProbeResult:
     authentication: str | None = None
     protocol: str | None = None
     cipher: str | None = None
+    alert: str | None = None  # observed TLS alert name, or "tcp_close"
     detail: str = ""
-
 
 # Recorded server-refusal signatures (from lab transcripts, evidence/spike/).
 _REJECTION_PATTERNS = (
@@ -34,7 +34,36 @@ _REJECTION_PATTERNS = (
     "tlsv1 alert protocol version",
     "no matching key exchange method found",
     "Unable to negotiate",
+    "unexpected eof while reading",  # TCP close without alert (evidence/spike/)
 )
+
+_OPENSSL_ALERT = re.compile(r"(?:ssl/tls|tlsv1) alert ([a-z ]+?)[:(]")
+_CURL_ALERT = re.compile(r"TLS alert, ([a-z ]+?) \(")
+_TCP_CLOSE = "unexpected eof while reading"
+
+
+def _extract_alert(text: str) -> str | None:
+    """Extract the TLS alert name from genuine client output.
+
+    OpenSSL 3.5 prints e.g. "ssl/tls alert handshake failure:..." or
+    "tlsv1 alert protocol version:..."; curl prints
+    "TLS alert, handshake failure (552):". Returns the normalised name
+    (underscores), or None when no alert line is present.
+    """
+    for pattern in (_OPENSSL_ALERT, _CURL_ALERT):
+        match = pattern.search(text)
+        if match is not None:
+            return match.group(1).strip().replace(" ", "_")
+    return None
+
+
+def _failure_result(text: str) -> ProbeResult:
+    classification = _classify_failure(text)
+    alert = _extract_alert(text)
+    if alert is None and classification == "rejected" and _TCP_CLOSE in text:
+        alert = "tcp_close"
+    return ProbeResult(classification=classification, alert=alert,
+                       detail=_first_error_line(text))
 
 
 def _classify_failure(text: str) -> str:
@@ -60,8 +89,7 @@ def parse_s_client(text: str) -> ProbeResult:
     """
     session = _S_CLIENT_NEW.search(text)
     if session is None or session.group(2) == "(NONE)":
-        return ProbeResult(classification=_classify_failure(text),
-                           detail=_first_error_line(text))
+        return _failure_result(text)
 
     protocol = session.group(1)
     cipher = session.group(2)
@@ -95,8 +123,7 @@ def parse_curl_verbose(text: str) -> ProbeResult:
     "SSL connection using ..." line for curl built against OpenSSL 3.5."""
     match = _CURL_SSL_LINE.search(text)
     if match is None:
-        return ProbeResult(classification=_classify_failure(text),
-                           detail=_first_error_line(text))
+        return _failure_result(text)
     protocol, cipher, group, _sig = match.groups()
     return ProbeResult(classification="success", key_exchange=group,
                        protocol=protocol, cipher=cipher,
@@ -117,8 +144,7 @@ def parse_ssh_verbose(text: str) -> ProbeResult:
                            detail=_first_error_line(text))
     kex = _SSH_KEX.search(text)
     if kex is None or kex.group(1) == "(no":
-        return ProbeResult(classification=_classify_failure(text),
-                           detail=_first_error_line(text))
+        return _failure_result(text)
     hostkey = _SSH_HOSTKEY.search(text)
     cipher = _SSH_CIPHER.search(text)
     protocol = _SSH_REMOTE_PROTO.search(text)

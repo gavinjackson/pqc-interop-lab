@@ -21,6 +21,9 @@ MATRIX_SCHEMA_VERSION = "1.0"
 SERVICES = ("tls", "ssh")
 CLIENT_TOOLS = ("openssl", "curl", "ssh")
 EXPECTED = ("success", "rejected")
+# Allowed negative-assertion values. A rejection case may name the alert it
+# expects; values come from genuine transcripts (evidence/spike/).
+ALERTS = ("handshake_failure", "protocol_version", "tcp_close")
 CLIENTS = ("u2604", "u2204")
 
 
@@ -36,6 +39,7 @@ class MatrixCase:
     profile: str
     policy: str
     expected: str
+    expected_alert: str | None = None  # alert a rejection must name
     options: dict = field(default_factory=dict)
 
 
@@ -109,6 +113,14 @@ def _parse_case(index: int, raw, seen: set[str]) -> MatrixCase:
     expected = required_string("expected")
     if expected not in EXPECTED:
         raise MatrixError(f"case {case_id}: expected must be one of {EXPECTED}")
+    expected_alert = raw.get("expected_alert")
+    if expected_alert is not None:
+        if expected_alert not in ALERTS:
+            raise MatrixError(
+                f"case {case_id}: expected_alert must be one of {ALERTS}")
+        if expected != "rejected":
+            raise MatrixError(
+                f"case {case_id}: expected_alert requires expected 'rejected'")
 
     options = raw.get("options", {})
     if not isinstance(options, dict):
@@ -117,5 +129,6 @@ def _parse_case(index: int, raw, seen: set[str]) -> MatrixCase:
     return MatrixCase(
         case_id=case_id, service=service, client=client,
         client_tool=client_tool, server=server, host=host, port=port,
-        profile=profile, policy=policy, expected=expected, options=options,
+        profile=profile, policy=policy, expected=expected,
+        expected_alert=expected_alert, options=options,
     )

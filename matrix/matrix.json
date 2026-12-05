@@ -21,7 +21,7 @@
       "service": "tls", "client": "u2604", "client_tool": "openssl",
       "server": "nginx", "host": "nginx", "port": 9444,
       "profile": "hybrid-required", "policy": "hybrid-required-tls",
-      "expected": "rejected",
+      "expected": "rejected", "expected_alert": "handshake_failure",
       "options": {"groups": "X25519:P-256"}
     },
     {
@@ -37,7 +37,7 @@
       "service": "tls", "client": "u2604", "client_tool": "openssl",
       "server": "nginx", "host": "nginx", "port": 9445,
       "profile": "pure-mlkem1024", "policy": "pure-pq-required-tls",
-      "expected": "rejected",
+      "expected": "rejected", "expected_alert": "handshake_failure",
       "options": {"groups": "X25519:P-256"}
     },
     {
@@ -60,7 +60,7 @@
       "service": "tls", "client": "u2604", "client_tool": "openssl",
       "server": "nginx", "host": "nginx", "port": 9447,
       "profile": "tls12-only", "policy": "pure-pq-required-tls",
-      "expected": "rejected",
+      "expected": "rejected", "expected_alert": "protocol_version",
       "options": {"groups": "MLKEM1024", "tls_version": "1.3"}
     },
     {
@@ -89,7 +89,7 @@
       "service": "tls", "client": "u2604", "client_tool": "openssl",
       "server": "apache", "host": "apache", "port": 10444,
       "profile": "hybrid-required", "policy": "hybrid-required-tls",
-      "expected": "rejected",
+      "expected": "rejected", "expected_alert": "handshake_failure",
       "options": {"groups": "X25519:P-256"}
     },
     {
@@ -105,7 +105,7 @@
       "service": "tls", "client": "u2604", "client_tool": "openssl",
       "server": "apache", "host": "apache", "port": 10445,
       "profile": "pure-mlkem1024", "policy": "pure-pq-required-tls",
-      "expected": "rejected",
+      "expected": "rejected", "expected_alert": "handshake_failure",
       "options": {"groups": "X25519:P-256"}
     },
     {

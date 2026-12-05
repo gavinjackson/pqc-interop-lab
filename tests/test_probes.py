@@ -89,3 +89,40 @@ class SshParseTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+class AlertExtractionTests(unittest.TestCase):
+    """Alert values come only from genuine transcripts in evidence/spike/."""
+
+    def test_s_client_handshake_failure_alert(self):
+        result = parse_s_client(load("s_client_classical_rejected.txt"))
+        self.assertEqual("rejected", result.classification)
+        self.assertEqual("handshake_failure", result.alert)
+
+    def test_s_client_protocol_version_alert(self):
+        result = parse_s_client(load("s_client_protocol_version_rejected.txt"))
+        self.assertEqual("rejected", result.classification)
+        self.assertEqual("protocol_version", result.alert)
+
+    def test_s_client_apache_handshake_failure_alert(self):
+        result = parse_s_client(load("s_client_apache_classical_rejected.txt"))
+        self.assertEqual("rejected", result.classification)
+        self.assertEqual("handshake_failure", result.alert)
+
+    def test_s_client_tcp_close_without_alert(self):
+        result = parse_s_client(load("s_client_tcp_close_no_alert.txt"))
+        self.assertEqual("rejected", result.classification)
+        self.assertEqual("tcp_close", result.alert)
+
+    def test_success_transcript_has_no_alert(self):
+        result = parse_s_client(load("s_client_hybrid_success.txt"))
+        self.assertIsNone(result.alert)
+
+    def test_curl_rejection_reports_handshake_failure_alert(self):
+        result = parse_curl_verbose(load("curl_group_rejected.txt"))
+        self.assertEqual("rejected", result.classification)
+        self.assertEqual("handshake_failure", result.alert)
+
+    def test_ssh_rejection_has_no_tls_alert(self):
+        result = parse_ssh_verbose(load("ssh_no_common_kex_rejected.txt"))
+        self.assertEqual("rejected", result.classification)
+        self.assertIsNone(result.alert)

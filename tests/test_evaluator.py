@@ -87,3 +87,39 @@ class EvaluatorTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+class AlertAssertionTests(unittest.TestCase):
+    def test_rejection_with_matching_alert_passes(self):
+        result = evaluate(
+            policy(),
+            observation(connection="rejected", key_exchange=None,
+                        authentication=None, alert="handshake_failure"),
+            "rejected", expected_alert="handshake_failure")
+        self.assertEqual(result.status, "PASS")
+        self.assertIn("handshake_failure", result.reason)
+
+    def test_rejection_with_wrong_alert_fails(self):
+        result = evaluate(
+            policy(),
+            observation(connection="rejected", key_exchange=None,
+                        authentication=None, alert="protocol_version"),
+            "rejected", expected_alert="handshake_failure")
+        self.assertEqual(result.status, "FAIL")
+        self.assertIn("protocol_version", result.reason)
+
+    def test_rejection_without_alert_evidence_is_inconclusive(self):
+        result = evaluate(
+            policy(),
+            observation(connection="rejected", key_exchange=None,
+                        authentication=None, alert=None),
+            "rejected", expected_alert="handshake_failure")
+        self.assertEqual(result.status, "INCONCLUSIVE")
+
+    def test_rejection_without_alert_requirement_stays_generic(self):
+        result = evaluate(
+            policy(),
+            observation(connection="rejected", key_exchange=None,
+                        authentication=None),
+            "rejected")
+        self.assertEqual(result.status, "PASS")
+        self.assertIn("expected rejection", result.reason)
