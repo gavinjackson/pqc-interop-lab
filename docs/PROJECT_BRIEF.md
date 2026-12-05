@@ -6,19 +6,19 @@
 
 - Approved project name: **`pqc-interop-lab`**.
 - Required GitHub visibility: **private**. Do not make it public without Gavin's explicit approval.
-- Bob (`t9`) is the builder and Proxmox operator. Poe (`t11`) is the editor and independent verifier.
-- Bob's read-only access check on 2026-12-05 succeeded against MCP server `proxmox` (`mcp__proxmox__*` tools). Node `homelab` is online and runs Proxmox VE 9.3.1. The API token is read-only: discovery works, but LXC/bridge creation requires write-enabled access. Do not represent read-only discovery as provisioning capability.
-- Proxmox catalogue contains `ubuntu-26.04-standard_26.04-1_amd64.tar.zst`, not yet downloaded. Candidate container storage is `local-lvm` (78.9 GiB available at discovery); candidate template storage is `local` (32.6 GiB available). Re-check capacity immediately before provisioning. Avoid the nearly full `data` storage.
-- Only `vmbr0` was present at discovery; no SDN zones, VNets, or isolated bridges existed. Direct LAN attachment does not meet the isolation requirement. Bob must propose and document a dedicated isolated topology/CTID before mutation.
+- Bob (`t9`) is the builder. Poe (`t11`) is the editor and independent verifier.
+- GitHub repository `gavinjackson/pqc-interop-lab` exists and is **private** (verified by Poe via API read-back).
+- Deployment scope is a **local Docker Compose lab** only. Gavin ruled on 2026-12-05 that the lab stays a Docker-only experiment; the earlier hypervisor deployment surface (docs, teardown validator) has been removed from the repository.
+- Phase 1 delivered and independently verified at commit `054400a`: 60/60 unit tests, 21/21 matrix PASS, repeatability digest REPRODUCIBLE.
 - Both agents' `gh auth status` checks found the configured `gavinjackson` API token invalid (HTTP 401). GitHub SSH authentication works for clone/push but cannot create a repository. Repository creation awaits re-authentication; do not expose tokens or device-flow access tokens.
-- No remote lab repository, Proxmox resource, browser matrix, or new article output has been verified yet. Bob may build and test a local repository while GitHub/Proxmox write access is unavailable, but must label that state accurately.
+- No remote lab repository, browser matrix, or new article output has been verified yet beyond the Phase 1 verification noted above. Bob may build and test a local repository while GitHub write access is unavailable, but must label that state accurately.
 - Existing unpublished article: `/home/gavinj/gavinj.net/posts/2026-12-04-post-quantum-cryptography-ubuntu-2604.md`.
 - Existing article baseline commit: `48063d19926b4f731d440639f75503d195b7c38e`.
 - The article remains `published: false`. Bob must not edit it. Poe updates it only after the harness and literal article commands are independently verified.
 
 ## User outcome
 
-Gavin wants a reproducible Proxmox-hosted interoperability lab whose **client-side conformance runner is the primary deliverable**. The lab supplies known-good reference servers; the same runner should also support explicitly selected staging or other authorised targets.
+Gavin wants a reproducible local Docker Compose interoperability lab whose **client-side conformance runner is the primary deliverable**. The lab supplies known-good reference servers; the same runner should also support explicitly selected staging or other authorised targets.
 
 At completion, a reader must have clear commands to:
 
@@ -48,12 +48,11 @@ The article must show the actual tested commands and associated output. Every di
 
 ## Safety and authorisation boundaries
 
-- Provision only after Bob confirms functional Proxmox MCP access and identifies the intended node, storage, bridge/network, and VMID/CTID.
-- Preferred MVP: one **unprivileged Ubuntu 26.04 LXC with nesting**, running Docker Compose. Use an isolated lab network. Do not expose intentionally old/vulnerable clients or test services to untrusted networks.
-- Do not change production fleet configuration, existing LXCs/VMs, firewall rules, DNS, storage, or network bridges without explicit approval.
+- Run the lab only as the local Docker Compose stack on the operator workstation. Do not expose intentionally old/vulnerable clients or test services to untrusted networks; the Compose network is internal and publishes nothing to the host.
+- Do not change host configuration, firewall rules, DNS, or networks beyond the lab's own Compose project without explicit approval.
 - Do not scan or test third-party endpoints. External-target mode must require an explicit target supplied by the operator and document that the operator is responsible for authorisation.
-- Do not commit credentials, Proxmox tokens, private keys, host secrets, or sensitive network details. Use environment files/templates and secret stores appropriately.
-- Keep destructive operations separate from routine `up`/`test`; destruction must target only the lab's recorded CTID/resources.
+- Do not commit credentials, tokens, private keys, host secrets, or sensitive network details. Use environment files/templates and secret stores appropriately.
+- Keep destructive operations separate from routine `up`/`test`; destruction must target only the lab's own Compose project and requires the exact confirmation phrase, typed interactively.
 - Preserve unrelated work in every Git repository. Commit only project/article files within scope.
 
 ## Required architecture
@@ -61,8 +60,7 @@ The article must show the actual tested commands and associated output. Every di
 ```text
 Operator workstation
   └── pqc-check / lab CLI
-      ├── Proxmox provisioning adapter (Bob's MCP may bootstrap; repo must document repeatable commands)
-      └── Docker Compose inside isolated unprivileged Ubuntu 26.04 LXC
+      └── Docker Compose (internal lab network only)
           ├── nginx + OpenSSL reference endpoints
           ├── Apache httpd + mod_ssl reference endpoints
           ├── OpenSSH reference endpoints
@@ -138,7 +136,7 @@ Expected rejection is a passing negative test, not a harness error. Unexpected r
 - Use server-side negotiation telemetry and/or Chromium DevTools Protocol evidence. Verify fields against real sessions before relying on them.
 - Use fresh browser contexts/sessions and unique request IDs. Correlate each attempt with server logs.
 - If Apache or a browser cannot supply reliable group evidence, report `INCONCLUSIVE` for that field or use a separately labelled probe; never infer from page load success.
-- Browser sandboxing in nested unprivileged LXC is a Phase 0 spike. If it is unreliable, isolate only the browser runner in a small VM rather than making the LXC privileged by default.
+- Browser sandboxing is a future spike. If it proves unreliable in a plain container, isolate the browser runner in a dedicated container profile rather than weakening lab isolation.
 
 ## Reports and UX
 
@@ -185,9 +183,9 @@ Required verifiable cases include:
 11. Report schema validation, count reconciliation, and artifact completeness.
 12. Repeatability: two unchanged runs produce equivalent semantic results even if timestamps/run IDs differ.
 13. External-target parser/runner test using only a local fixture or explicitly authorised target.
-14. Teardown/safety tests proving cleanup cannot select unrelated resources.
+14. Teardown tests proving the destroy command refuses without the exact confirmation phrase.
 
-Unit tests should run without Proxmox. Integration tests must clearly state their prerequisites and must not be replaced by mocks in the final evidence.
+Unit tests run without Docker or any lab services. Integration tests must clearly state their prerequisites and must not be replaced by mocks in the final evidence.
 
 ## Documentation requirements
 
@@ -199,32 +197,29 @@ The private repository should include, at minimum:
 - `docs/POLICIES.md`: versioned policy semantics and examples.
 - `docs/RESULTS.md` or schema reference: fields, statuses, report artifacts, and count rules.
 - `docs/TESTING.md`: unit versus integration coverage, exact commands, genuine output, and how to reproduce.
-- `docs/PROXMOX.md`: discovered/tested Proxmox version, isolated topology, required privileges, and safe teardown.
 - Example configuration files with secrets excluded.
-- Automated CI for unit/static/report-schema tests where feasible; integration tests that require Gavin's Proxmox must not be falsely represented as CI-green.
+- Automated CI for unit/static/report-schema tests where feasible; integration tests that require the running Docker lab must not be falsely represented as CI-green.
 
 All documentation output must come from real runs at the recorded commit. If a command is edited, rerun the literal block and refresh its output.
 
 ## Delivery sequence
 
-### Phase 0 — access and feasibility
+### Phase 0 — access and feasibility (completed)
 
-1. Bob confirms Proxmox MCP and GitHub access and reports exact read-only findings to Poe.
-2. Agree CTID/node/storage/network and isolation before mutation.
-3. Create the private `pqc-interop-lab` repository and copy this brief to `docs/PROJECT_BRIEF.md`.
-4. Spike nested Docker, browser sandboxing, nginx group telemetry, Chromium/CDP evidence, and Apache configuration/telemetry. Save raw results and adjust the plan honestly.
+1. GitHub access confirmed; the private `pqc-interop-lab` repository created with this brief at `docs/PROJECT_BRIEF.md`.
+2. Spiked the Docker Compose services, nginx group telemetry, and Apache configuration/telemetry; raw results saved and the plan adjusted honestly.
 
-### Phase 1 — MVP
+### Phase 1 — MVP (completed, independently verified at `054400a`)
 
-Build idempotent provisioning, Compose reference services, versioned clients, policy runner, positive/negative tests, and JSON/JUnit/human-readable reports. Prove the exact quickstart from a clean checkout.
+Build idempotent Compose bring-up, reference services, versioned clients, policy runner, positive/negative tests, and JSON/JUnit/human-readable reports. Prove the exact quickstart from a clean checkout.
 
-### Phase 2 — compatibility coverage
+### Phase 2 — scoped 2026-12-05 (agreed with Poe)
 
-Add older distributions and lightweight clients, additional Playwright engines, and authorised external-target operation. Preserve accurate browser labels and evidence quality.
+In order: (1) alert-code negative assertions (a rejection must name the expected alert); (2) per-case pcap capture with a handshake byte-count table (capture container only gets `NET_RAW`/`NET_ADMIN`; pcap SHA-256 in the manifest); (3) PQC authentication axis on stock OpenSSL 3.5: pure ML-DSA-44/65/87 chains plus mixed cases, composite/hybrid certificates excluded; (4) Go client family with the toolchain version genuinely verified and pinned; (5) exactly one GREASE/unknown-group case, only if stock `openssl s_client` can express it. Stretch, only if core lands with zero INCONCLUSIVE: TLS 1.3 session resumption across hybrid key exchange.
 
 ### Phase 3 — optional expansion
 
-Physical-device adapters, stock branded browsers beyond Chrome, QEMU firmware, MTU/fragmentation/network impairment, and experimental ML-DSA authentication. These are not required to declare the MVP complete.
+MTU/fragment-drop conditioning proxy, Java and Node clients, HAProxy as a third server stack, quarantined non-blocking external reference endpoints, QUIC/IKEv2/pq-WireGuard, composite certificates once shipped by the distribution. These are not required to declare the MVP complete.
 
 ### Article update — Poe only
 
@@ -244,7 +239,7 @@ After independent verification:
 ## Definition of done
 
 - [ ] Private GitHub repository existence and visibility independently verified with `gh` or API read-back.
-- [ ] Proxmox resources and isolation independently inspected; no unrelated resources changed.
+- [ ] Lab isolation independently inspected (internal Compose network, nothing published to the host); no unrelated resources changed.
 - [ ] Project brief and full documentation committed.
 - [ ] Clean-checkout prerequisites/up/test/matrix/report/down workflow executed successfully.
 - [ ] Unit and real integration results preserved with counts and raw logs.
@@ -254,7 +249,7 @@ After independent verification:
 - [ ] Two unchanged runs compared for semantic repeatability.
 - [ ] Poe independently reruns the exact commands intended for the article.
 - [ ] Article updated with genuine output, citations/source registry updated if needed, and real-site rendering verified.
-- [ ] Final response gives repository URL/commit, tested Proxmox/client versions, report location, actual test counts, article path, and any remaining limitations.
+- [ ] Final response gives repository URL/commit, tested server/client versions, report location, actual test counts, article path, and any remaining limitations.
 
 ## Useful official references
 
@@ -262,6 +257,5 @@ After independent verification:
 - Apache `mod_ssl`: https://httpd.apache.org/docs/2.4/mod/mod_ssl.html
 - Playwright browsers and branded-browser limitations: https://playwright.dev/docs/browsers
 - Chrome DevTools Protocol Network domain: https://chromedevtools.github.io/devtools-protocol/tot/Network/
-- Proxmox containers/nesting: https://pve.proxmox.com/pve-docs/chapter-pct.html
 - Ubuntu 26.04 release notes: https://documentation.ubuntu.com/release-notes/26.04/summary-for-lts-users
 - OpenSSH post-quantum notes: https://www.openssh.com/pq.html

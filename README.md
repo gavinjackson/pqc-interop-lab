@@ -20,8 +20,8 @@ make down      # stop containers (keep the PKI volume)
 make destroy   # confirmation-gated teardown of containers, network, PKI
 ```
 
-Every command exits non-zero on failure. `make destroy` refuses to run
-without the exact confirmation phrase `destroy pqc-interop-lab`.
+Every command exits non-zero on failure. `make destroy` prompts for the
+exact confirmation phrase `destroy pqc-interop-lab`.
 
 ## What the lab contains
 
@@ -63,9 +63,8 @@ client must fall back classically where policy permits.
 
 ## Scope
 
-Phase 1 is local Docker targets only. No SSH-keyscan-style trust shortcuts,
-no external targets. Proxmox LXC deployment of the lab is documented in
-`docs/proxmox.md` but is **untested** (the available API token is read-only).
+The lab is a local Docker Compose experiment only: an internal Compose
+network, no trust shortcuts, no external targets.
 
 ## Layout
 
@@ -78,5 +77,5 @@ src/         pqc_check: policy, evaluator, probes, matrix, runner, report, cli
 tests/       unit tests + real captured fixtures
 evidence/    spike captures and the TDD red/green chain
 reports/     run bundles (gitignored except .gitkeep)
-docs/        PROJECT_BRIEF.md (authoritative), proxmox.md
+docs/        PROJECT_BRIEF.md (authoritative)
 ```
