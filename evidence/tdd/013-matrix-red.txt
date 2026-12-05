@@ -1,0 +1,20 @@
+# 013-matrix-red: PYTHONPATH=src python3 -m unittest tests.test_matrix
+# date: 2026-12-05T02:06:25Z
+E
+======================================================================
+ERROR: test_matrix (unittest.loader._FailedTest.test_matrix)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_matrix
+Traceback (most recent call last):
+  File "/home/gavinj/.hermes/tools/python-3.14.9+20261021-linux-x64/lib/python3.14/unittest/loader.py", line 141, in loadTestsFromName
+    module = __import__(module_name)
+  File "/home/gavinj/pqc-interop-lab/tests/test_matrix.py", line 8, in <module>
+    from pqc_check.matrix import MatrixError, load_matrix
+ModuleNotFoundError: No module named 'pqc_check.matrix'
+
+
+----------------------------------------------------------------------
+Ran 1 test in 0.000s
+
+FAILED (errors=1)
+exit=1

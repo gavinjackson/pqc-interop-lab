@@ -1,0 +1,18 @@
+test_evaluator (unittest.loader._FailedTest.test_evaluator) ... ERROR
+
+======================================================================
+ERROR: test_evaluator (unittest.loader._FailedTest.test_evaluator)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_evaluator
+Traceback (most recent call last):
+  File "/home/gavinj/.hermes/tools/python-3.14.9+20261021-linux-x64/lib/python3.14/unittest/loader.py", line 141, in loadTestsFromName
+    module = __import__(module_name)
+  File "/home/gavinj/pqc-interop-lab/tests/test_evaluator.py", line 3, in <module>
+    from pqc_check.evaluator import Observation, evaluate
+ModuleNotFoundError: No module named 'pqc_check.evaluator'
+
+
+----------------------------------------------------------------------
+Ran 1 test in 0.000s
+
+FAILED (errors=1)

@@ -1,0 +1,82 @@
+# pqc-interop-lab
+
+A reproducible, evidence-first Post-Quantum Cryptography (PQC)
+interoperability lab. It stands up versioned reference services (nginx,
+Apache, OpenSSH) in Docker with a profile matrix of TLS/SSH policies, drives
+real versioned clients at them, and reports PASS / FAIL / UNSUPPORTED /
+INCONCLUSIVE strictly from observed negotiation evidence. It never infers a
+result it did not observe: missing evidence is INCONCLUSIVE, and a client
+that cannot express the test is UNSUPPORTED.
+
+## Quickstart
+
+```
+make doctor    # environment checks
+make up        # build images, generate the test PKI, start the lab
+make test      # unit tests (parsers, policies, evaluator, reporting)
+make matrix    # run the interop matrix against the running lab
+make report    # validate + render the latest run, check repeatability
+make down      # stop containers (keep the PKI volume)
+make destroy   # confirmation-gated teardown of containers, network, PKI
+```
+
+Every command exits non-zero on failure. `make destroy` refuses to run
+without the exact confirmation phrase `destroy pqc-interop-lab`.
+
+## What the lab contains
+
+- **Reference servers** (one Docker Compose stack, internal network only):
+  - nginx 9443 default / 9444 hybrid-required / 9445 pure-MLKEM1024 /
+    9446 classical-only / 9447 TLS1.2-only
+  - Apache 10443 default / 10444 hybrid-required / 10445 pure-MLKEM1024 /
+    10446 classical-only
+  - OpenSSH 2222 default / 2223 hybrid-required / 2224 classical-only
+- **Versioned clients**: `ubuntu:26.04` (OpenSSL 3.5, OpenSSH with
+  `mlkem768x25519-sha256`) and `ubuntu:22.04` (OpenSSL 3.0, OpenSSH 8.9, no
+  ML-KEM) as the legacy control.
+- **Test PKI**: a private RSA-3072 CA and a server certificate with SANs for
+  all services, generated once into a Docker volume by `pki-init`.
+  Authentication is deliberately classical; PQC work here targets key
+  establishment, not signatures.
+- **Policies** (`policies/*.json`): versioned, semver `policy_version`,
+  `schema_version: "1.0"`.
+- **Matrix** (`matrix/matrix.json`): versioned case list; the port map is
+  the profile matrix.
+- **Reports** (`reports/<run-id>/`): `results.json` validated against
+  `schemas/result-summary.schema.json`, plus `console.txt`, `junit.xml`,
+  `report.html`, a `manifest.json` (git commit, matrix/policy SHA-256,
+  genuine tool versions), and `raw/` - the unmodified client transcripts and
+  server log lines behind every verdict.
+
+## Statuses
+
+| Status | Meaning |
+|---|---|
+| PASS | Observed evidence matches the expected outcome and the policy |
+| FAIL | Observed evidence contradicts the expected outcome or the policy |
+| UNSUPPORTED | The client cannot express the requested test |
+| INCONCLUSIVE | Evidence missing, ambiguous, or client/server disagree |
+
+Negative and legacy control cases are first-class: a classical client
+against a hybrid-required port must be *rejected*, and an Ubuntu 22.04
+client must fall back classically where policy permits.
+
+## Scope
+
+Phase 1 is local Docker targets only. No SSH-keyscan-style trust shortcuts,
+no external targets. Proxmox LXC deployment of the lab is documented in
+`docs/proxmox.md` but is **untested** (the available API token is read-only).
+
+## Layout
+
+```
+docker/      reference services + versioned clients
+matrix/      the interop matrix document
+policies/    versioned policy documents
+schemas/     JSON Schema for results.json
+src/         pqc_check: policy, evaluator, probes, matrix, runner, report, cli
+tests/       unit tests + real captured fixtures
+evidence/    spike captures and the TDD red/green chain
+reports/     run bundles (gitignored except .gitkeep)
+docs/        PROJECT_BRIEF.md (authoritative), proxmox.md
+```

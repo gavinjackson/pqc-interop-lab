@@ -1,0 +1,63 @@
+depth=1 CN = pqc-interop-lab test CA, O = pqc-interop-lab, C = AU
+verify return:1
+depth=0 CN = nginx.lab, O = pqc-interop-lab, C = AU
+verify return:1
+DONE
+CONNECTED(00000003)
+---
+Certificate chain
+ 0 s:CN = nginx.lab, O = pqc-interop-lab, C = AU
+   i:CN = pqc-interop-lab test CA, O = pqc-interop-lab, C = AU
+   a:PKEY: rsaEncryption, 3072 (bit); sigalg: RSA-SHA256
+   v:NotBefore: Dec  5 02:00:11 2026 GMT; NotAfter: Mar  9 02:00:11 2029 GMT
+---
+Server certificate
+-----BEGIN CERTIFICATE-----
+MIIEszCCAxugAwIBAgIUTgk6kZpDx6qqdcAHf9jaUzySI5QwDQYJKoZIhvcNAQEL
+BQAwSTEgMB4GA1UEAwwXcHFjLWludGVyb3AtbGFiIHRlc3QgQ0ExGDAWBgNVBAoM
+D3BxYy1pbnRlcm9wLWxhYjELMAkGA1UEBhMCQVUwHhcNMjYxMjA1MDIwMDExWhcN
+MjkwMzA5MDIwMDExWjA7MRIwEAYDVQQDDAluZ2lueC5sYWIxGDAWBgNVBAoMD3Bx
+Yy1pbnRlcm9wLWxhYjELMAkGA1UEBhMCQVUwggGiMA0GCSqGSIb3DQEBAQUAA4IB
+jwAwggGKAoIBgQC2sbNfGqKPaTiRVuXA8yEPRNzy1bdKOcgzczZh8R9h/4tqS3Hf
+7olZw0hNIspKDB0kW/qA4HRLfOwslarWujceYp/rxdfvRMJ5ExGpeontzLNtFT+B
+LHKpMAYRUD0ZbXvm0mNAv/eF2X513Bv9Plfwq/HzIF9cC16qsnn9RovvJToExvMg
++Fs5Rz65BZ/880P6rjGFL2t2mvE/7g6/xVihjz0OX7BPD0j9GmLe24GoQVeiB6U9
+PEolNqveEcBGI1HoMmncuUI9v3lft/UMOIlOwFR5EGg1Avt+I324cx6E1w+t6VCM
+lf5EHqPMEcOT92L0qQFo2cHVEp+DJa8WQA3Ymd/Bn7R+7y8fHX6Yt4f7jMKW/n8W
+95Fk4JWMB22chDJy9Eridd+R9a/SZkqY9j01Fh9ptrTg4hpleK4XAsrnnxytd2FF
+UcRiW2zFtWU9ywsv7W7QTAEJKFHrgXGezGKLcmg0tragAefE0oAeDkiaHAskD5O3
+wI0ZNQclFM7xwxUCAwEAAaOBoDCBnTBGBgNVHREEPzA9ggVuZ2lueIIGYXBhY2hl
+ggRzc2hkggluZ2lueC5sYWKCCmFwYWNoZS5sYWKCCWxvY2FsaG9zdIcEfwAAATAT
+BgNVHSUEDDAKBggrBgEFBQcDATAdBgNVHQ4EFgQUL57dXnHke68CvU51ZUGwT1ch
+1icwHwYDVR0jBBgwFoAU2poq38xjtiXGa5dop2Z3bXFKk+AwDQYJKoZIhvcNAQEL
+BQADggGBAHaViJRL3P+fj8XmQ8NitBTDSb63zViSQ9Bs4qAlCSS+MIeVErZTeqc0
+53MXgMc2PwzE5cHPnUpYOQ+2ExO9Iye2DitmlNMSFK7hDCalYCKVYo/MCEROs24d
+HHJIELDTfuo9xZQjMNOvDeb99XsrB2z/5LKtGbEoyha9X3WE8kZEQxVY8D2DiBTi
+iEbHd4LBGFGTnlGX07rnuBjGiQY6GoUoJbZkiJBj0HCN79rA2yxKvMm2/yn4dQ7e
+VIN4dwLb/ZSQaeJiP/Kv7O2p/uyf3FtOg6cTAGB4PZHa46F3cuok7bZ5QllxooU4
+7hcnd0LWBpNZDBlShgGFqqq1UGZDkDucIU9qXy7qty7QJSZA6rS+StlHSaX/Z+UL
+IwpvT+AA7e1dPm2pKvYrxWZ4WMTVSmeOsEkN4Z1KeqY6NJ3vDo1A7n3LrF9bd0bA
+YeuSuK6q/RfHXAbVfbZ8WoPKU3WROV95KDN76/gzpJPxHeBepGjjAr9Jp38MmgX3
+7ic072MXFw==
+-----END CERTIFICATE-----
+subject=CN = nginx.lab, O = pqc-interop-lab, C = AU
+issuer=CN = pqc-interop-lab test CA, O = pqc-interop-lab, C = AU
+---
+No client certificate CA names sent
+Peer signing digest: SHA256
+Peer signature type: RSA-PSS
+Server Temp Key: X25519, 253 bits
+---
+SSL handshake has read 1917 bytes and written 387 bytes
+Verification: OK
+---
+New, TLSv1.3, Cipher is TLS_AES_256_GCM_SHA384
+Server public key is 3072 bit
+Secure Renegotiation IS NOT supported
+Compression: NONE
+Expansion: NONE
+No ALPN negotiated
+Early data was not sent
+Verify return code: 0 (ok)
+---
+exit=0

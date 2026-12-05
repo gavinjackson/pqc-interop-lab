@@ -1,0 +1,8 @@
+# 010-schema-green: PYTHONPATH=src python3 -m unittest discover -s tests
+# date: 2026-12-05T01:52:06Z
+......................................
+----------------------------------------------------------------------
+Ran 38 tests in 0.080s
+
+OK
+exit=0

@@ -1,0 +1,99 @@
+name: pqc-interop-lab
+
+# Isolated lab network: internal only, no route off the compose network.
+# Reference services are deliberately not published to the host or LAN.
+
+networks:
+  lab:
+    driver: bridge
+    internal: true
+
+volumes:
+  pki:
+
+services:
+  pki-init:
+    build:
+      context: ./pki-init
+    container_name: lab-pki-init
+    volumes:
+      - pki:/pki
+    networks:
+      - lab
+
+  nginx:
+    build:
+      context: ./nginx
+    container_name: lab-nginx
+    depends_on:
+      pki-init:
+        condition: service_completed_successfully
+    volumes:
+      - pki:/pki:ro
+    networks:
+      - lab
+    healthcheck:
+      test: ["CMD", "curl", "-ks", "https://127.0.0.1:9443/", "-o", "/dev/null"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  apache:
+    build:
+      context: ./apache
+    container_name: lab-apache
+    depends_on:
+      pki-init:
+        condition: service_completed_successfully
+    volumes:
+      - pki:/pki:ro
+    networks:
+      - lab
+    healthcheck:
+      test: ["CMD", "curl", "-ks", "https://127.0.0.1:10443/", "-o", "/dev/null"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  sshd:
+    build:
+      context: ./sshd
+    container_name: lab-sshd
+    depends_on:
+      pki-init:
+        condition: service_completed_successfully
+    volumes:
+      - pki:/pki:ro
+    networks:
+      - lab
+    healthcheck:
+      test: ["CMD", "bash", "-c", "timeout 2 bash -c '</dev/tcp/127.0.0.1/2222' && timeout 2 bash -c '</dev/tcp/127.0.0.1/2223' && timeout 2 bash -c '</dev/tcp/127.0.0.1/2224'"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  client-u2604:
+    build:
+      context: ./client-u2604
+    container_name: lab-client-u2604
+    depends_on:
+      pki-init:
+        condition: service_completed_successfully
+    volumes:
+      - pki:/pki:ro
+    networks:
+      - lab
+    command: ["sleep", "infinity"]
+
+  client-u2204:
+    build:
+      context: ./client-u2204
+    container_name: lab-client-u2204
+    depends_on:
+      pki-init:
+        condition: service_completed_successfully
+    volumes:
+      - pki:/pki:ro
+    networks:
+      - lab
+    command: ["sleep", "infinity"]

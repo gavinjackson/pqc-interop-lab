@@ -1,0 +1,17 @@
+# 015-parser-peer-temp-key-red: PYTHONPATH=src python3 -m unittest tests.test_probes
+# date: 2026-12-05T02:13:46Z
+...F.....
+======================================================================
+FAIL: test_classical_only_success_reports_peer_temp_key (tests.test_probes.SClientParseTests.test_classical_only_success_reports_peer_temp_key)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/gavinj/pqc-interop-lab/tests/test_probes.py", line 49, in test_classical_only_success_reports_peer_temp_key
+    self.assertEqual("X25519", result.key_exchange)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'X25519' != None
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.013s
+
+FAILED (failures=1)
+exit=1

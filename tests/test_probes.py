@@ -1,0 +1,91 @@
+"""Probe parsers are written against genuine captured client output.
+
+Fixtures under tests/fixtures/ are real transcripts recorded from the lab
+containers (see evidence/spike/). Parsers must report only what the bytes
+say: fields not present in the transcript must come back as None.
+"""
+
+from pathlib import Path
+import unittest
+
+from pqc_check.probes import (
+    parse_curl_verbose,
+    parse_s_client,
+    parse_ssh_verbose,
+)
+
+FIXTURES = Path(__file__).parent / "fixtures"
+
+
+def load(name):
+    return (FIXTURES / name).read_text(encoding="utf-8", errors="replace")
+
+
+class SClientParseTests(unittest.TestCase):
+    def test_hybrid_success_reports_group_cipher_protocol(self):
+        result = parse_s_client(load("s_client_hybrid_success.txt"))
+        self.assertEqual("success", result.classification)
+        self.assertEqual("X25519MLKEM768", result.key_exchange)
+        self.assertEqual("TLS_AES_256_GCM_SHA384", result.cipher)
+        self.assertEqual("TLSv1.3", result.protocol)
+
+    def test_classical_offer_against_hybrid_only_server_is_rejected(self):
+        result = parse_s_client(load("s_client_classical_rejected.txt"))
+        self.assertEqual("rejected", result.classification)
+        self.assertIsNone(result.key_exchange)
+        self.assertIsNone(result.cipher)
+
+    def test_legacy_client_reports_temp_key_not_tls13_group(self):
+        result = parse_s_client(load("s_client_legacy_success.txt"))
+        self.assertEqual("success", result.classification)
+        self.assertEqual("X25519", result.key_exchange)
+        self.assertEqual("TLSv1.3", result.protocol)
+
+    def test_classical_only_success_reports_peer_temp_key(self):
+        # OpenSSL 3.5 prints "Peer Temp Key: X25519, 253 bits" when the
+        # connection used a classical group (captured from nginx 9446).
+        result = parse_s_client(load("s_client_classical_only_success.txt"))
+        self.assertEqual("success", result.classification)
+        self.assertEqual("X25519", result.key_exchange)
+        self.assertEqual("TLSv1.3", result.protocol)
+
+    def test_unreachable_target_is_error_not_rejected(self):
+        result = parse_s_client(
+            "Connecting to 10.255.255.1\n"
+            "connect:errno=110\n"
+            "exit=1\n"
+        )
+        self.assertEqual("error", result.classification)
+
+
+class CurlParseTests(unittest.TestCase):
+    def test_success_reports_group_from_verbose_line(self):
+        result = parse_curl_verbose(load("curl_hybrid_success.txt"))
+        self.assertEqual("success", result.classification)
+        self.assertEqual("X25519MLKEM768", result.key_exchange)
+        self.assertEqual("TLS_AES_256_GCM_SHA384", result.cipher)
+        self.assertEqual("TLSv1.3", result.protocol)
+
+    def test_handshake_alert_is_rejected(self):
+        result = parse_curl_verbose(load("curl_group_rejected.txt"))
+        self.assertEqual("rejected", result.classification)
+        self.assertIsNone(result.key_exchange)
+
+
+class SshParseTests(unittest.TestCase):
+    def test_success_reports_kex_hostkey_cipher(self):
+        result = parse_ssh_verbose(load("ssh_hybrid_success.txt"))
+        self.assertEqual("success", result.classification)
+        self.assertEqual("mlkem768x25519-sha256", result.key_exchange)
+        self.assertEqual("ssh-ed25519", result.authentication)
+        self.assertEqual("chacha20-poly1305@openssh.com", result.cipher)
+        self.assertEqual("SSH-2.0", result.protocol)
+
+    def test_no_common_kex_is_rejected(self):
+        result = parse_ssh_verbose(load("ssh_no_common_kex_rejected.txt"))
+        self.assertEqual("rejected", result.classification)
+        self.assertIsNone(result.key_exchange)
+
+
+if __name__ == "__main__":
+    unittest.main()

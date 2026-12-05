@@ -1,0 +1,8 @@
+{
+  "schema_version": "1.0",
+  "name": "legacy-permitted-tls",
+  "policy_version": "1.0.0",
+  "service": "tls",
+  "key_exchange": {"any_of": ["X25519", "P-256", "secp384r1"]},
+  "protocol": {"any_of": ["TLSv1.2", "TLSv1.3"]}
+}

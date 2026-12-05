@@ -1,0 +1,8 @@
+{
+  "schema_version": "1.0",
+  "name": "pure-pq-required-tls",
+  "policy_version": "1.0.0",
+  "service": "tls",
+  "key_exchange": {"any_of": ["MLKEM1024"]},
+  "protocol": {"any_of": ["TLSv1.3"]}
+}

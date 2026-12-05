@@ -1,0 +1,13 @@
+{
+  "schema_version": "1.0",
+  "name": "legacy-permitted-ssh",
+  "policy_version": "1.0.0",
+  "service": "ssh",
+  "key_exchange": {"any_of": [
+    "curve25519-sha256",
+    "curve25519-sha256@libssh.org",
+    "ecdh-sha2-nistp256"
+  ]},
+  "authentication": {"any_of": ["ssh-ed25519"]},
+  "protocol": {"any_of": ["SSH-2.0"]}
+}

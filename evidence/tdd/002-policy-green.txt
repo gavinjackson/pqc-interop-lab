@@ -1,0 +1,9 @@
+test_loads_versioned_policy (tests.test_policy.PolicyTests.test_loads_versioned_policy) ... ok
+test_rejects_invalid_policy_version (tests.test_policy.PolicyTests.test_rejects_invalid_policy_version) ... ok
+test_rejects_non_object_key_exchange (tests.test_policy.PolicyTests.test_rejects_non_object_key_exchange) ... ok
+test_rejects_unsupported_schema_version (tests.test_policy.PolicyTests.test_rejects_unsupported_schema_version) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.007s
+
+OK

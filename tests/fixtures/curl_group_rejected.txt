@@ -1,0 +1,19 @@
+* Host apache:10445 was resolved.
+* IPv6: (none)
+* IPv4: 172.19.0.6
+*   Trying 172.19.0.6:10445...
+* Cipher selection: DEFAULT
+* TLS 1.3 cipher selection: TLS_AES_256_GCM_SHA384
+* ALPN: curl offers h2,http/1.1
+} [5 bytes data]
+* TLSv1.3 (OUT), TLS handshake, Client hello (1):
+} [512 bytes data]
+* SSL Trust Anchors:
+*   CAfile: /pki/ca.crt
+*   CApath: /etc/ssl/certs
+{ [5 bytes data]
+* TLSv1.3 (IN), TLS alert, handshake failure (552):
+{ [2 bytes data]
+* TLS connect error: error:0A000410:SSL routines::ssl/tls alert handshake failure
+* closing connection #0
+exit=35

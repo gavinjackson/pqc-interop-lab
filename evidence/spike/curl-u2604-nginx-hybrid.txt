@@ -1,0 +1,63 @@
+* Host nginx:9444 was resolved.
+* IPv6: (none)
+* IPv4: 172.19.0.2
+*   Trying 172.19.0.2:9444...
+* ALPN: curl offers h2,http/1.1
+} [5 bytes data]
+* TLSv1.3 (OUT), TLS handshake, Client hello (1):
+} [1560 bytes data]
+* SSL Trust Anchors:
+*   CAfile: /pki/ca.crt
+*   CApath: /etc/ssl/certs
+{ [5 bytes data]
+* TLSv1.3 (IN), TLS handshake, Server hello (2):
+{ [1210 bytes data]
+* TLSv1.3 (IN), TLS change cipher, Change cipher spec (1):
+{ [1 bytes data]
+* TLSv1.3 (IN), TLS handshake, Encrypted Extensions (8):
+{ [25 bytes data]
+* TLSv1.3 (IN), TLS handshake, Certificate (11):
+{ [1220 bytes data]
+* TLSv1.3 (IN), TLS handshake, CERT verify (15):
+{ [392 bytes data]
+* TLSv1.3 (IN), TLS handshake, Finished (20):
+{ [52 bytes data]
+* TLSv1.3 (OUT), TLS change cipher, Change cipher spec (1):
+} [1 bytes data]
+* TLSv1.3 (OUT), TLS handshake, Finished (20):
+} [52 bytes data]
+* SSL connection using TLSv1.3 / TLS_AES_256_GCM_SHA384 / X25519MLKEM768 / RSASSA-PSS
+* ALPN: server accepted http/1.1
+* Server certificate:
+*   subject: CN=nginx.lab; O=pqc-interop-lab; C=AU
+*   start date: Dec  5 02:00:11 2026 GMT
+*   expire date: Mar  9 02:00:11 2029 GMT
+*   issuer: CN=pqc-interop-lab test CA; O=pqc-interop-lab; C=AU
+*   Certificate level 0: Public key type RSA (3072/128 Bits/secBits), signed using sha256WithRSAEncryption
+*   Certificate level 1: Public key type RSA (3072/128 Bits/secBits), signed using sha256WithRSAEncryption
+*   subjectAltName: "nginx" matches cert's "nginx"
+* SSL certificate verified via OpenSSL.
+* Established connection to nginx (172.19.0.2 port 9444) from 172.19.0.4 port 58674 
+* using HTTP/1.x
+} [5 bytes data]
+> GET /probe-spike3 HTTP/1.1
+> Host: nginx:9444
+> User-Agent: curl/8.18.0
+> Accept: */*
+> 
+* Request completely sent off
+{ [5 bytes data]
+* TLSv1.3 (IN), TLS handshake, Newsession Ticket (4):
+{ [265 bytes data]
+* TLSv1.3 (IN), TLS handshake, Newsession Ticket (4):
+{ [265 bytes data]
+< HTTP/1.1 200 OK
+< Server: nginx/1.28.3
+< Date: Sat, 05 Dec 2026 02:02:27 GMT
+< Content-Type: text/plain
+< Content-Length: 30
+< Connection: keep-alive
+< 
+{ [30 bytes data]
+* Connection #0 to host nginx:9444 left intact
+exit=0

@@ -1,0 +1,267 @@
+# PQC Interoperability Lab — durable project brief
+
+> **Resume instruction for Poe or Bob:** read this entire file before resuming. It is the source of truth for scope, safety, deliverables, and verification. Update the **Current state** section in the repository copy as verified milestones land. Do not infer success from a plan, a tool call, or another agent's self-report; preserve raw evidence and independently read back external state.
+
+## Current state
+
+- Approved project name: **`pqc-interop-lab`**.
+- Required GitHub visibility: **private**. Do not make it public without Gavin's explicit approval.
+- Bob (`t9`) is the builder and Proxmox operator. Poe (`t11`) is the editor and independent verifier.
+- Bob's read-only access check on 2026-12-05 succeeded against MCP server `proxmox` (`mcp__proxmox__*` tools). Node `homelab` is online and runs Proxmox VE 9.3.1. The API token is read-only: discovery works, but LXC/bridge creation requires write-enabled access. Do not represent read-only discovery as provisioning capability.
+- Proxmox catalogue contains `ubuntu-26.04-standard_26.04-1_amd64.tar.zst`, not yet downloaded. Candidate container storage is `local-lvm` (78.9 GiB available at discovery); candidate template storage is `local` (32.6 GiB available). Re-check capacity immediately before provisioning. Avoid the nearly full `data` storage.
+- Only `vmbr0` was present at discovery; no SDN zones, VNets, or isolated bridges existed. Direct LAN attachment does not meet the isolation requirement. Bob must propose and document a dedicated isolated topology/CTID before mutation.
+- Both agents' `gh auth status` checks found the configured `gavinjackson` API token invalid (HTTP 401). GitHub SSH authentication works for clone/push but cannot create a repository. Repository creation awaits re-authentication; do not expose tokens or device-flow access tokens.
+- No remote lab repository, Proxmox resource, browser matrix, or new article output has been verified yet. Bob may build and test a local repository while GitHub/Proxmox write access is unavailable, but must label that state accurately.
+- Existing unpublished article: `/home/gavinj/gavinj.net/posts/2026-12-04-post-quantum-cryptography-ubuntu-2604.md`.
+- Existing article baseline commit: `48063d19926b4f731d440639f75503d195b7c38e`.
+- The article remains `published: false`. Bob must not edit it. Poe updates it only after the harness and literal article commands are independently verified.
+
+## User outcome
+
+Gavin wants a reproducible Proxmox-hosted interoperability lab whose **client-side conformance runner is the primary deliverable**. The lab supplies known-good reference servers; the same runner should also support explicitly selected staging or other authorised targets.
+
+At completion, a reader must have clear commands to:
+
+1. check prerequisites;
+2. create/start the isolated environment;
+3. run unit and integration tests;
+4. execute the client/server matrix;
+5. open or inspect a report containing genuine results;
+6. stop and, when desired, destroy the lab.
+
+The article must show the actual tested commands and associated output. Every displayed example must be reproducible against a recorded repository commit and environment. No plausible-looking hand-written output.
+
+## Scope and terminology
+
+- Test **transport-policy conformance**, not whole-product or regulatory “PQC compliance”.
+- Observe negotiated algorithms; connection success alone is not negotiation evidence.
+- Keep key establishment separate from certificate signatures, SSH host/user authentication, software signing, and firmware signing.
+- Treat hybrid PQ/classical key exchange as transitional. Do not claim that it makes the whole system quantum-safe.
+- Do not claim that a cryptographically relevant quantum computer currently exists.
+- NSA immediate-action requirements apply to US National Security Systems; do not turn them into universal Linux-server mandates.
+- Ubuntu 26.04 reference algorithms already verified in the earlier isolated article work:
+  - SSH KEX: `mlkem768x25519-sha256`.
+  - TLS hybrid group: `X25519MLKEM768`.
+  - Explicit TLS pure-PQ group: `MLKEM1024`.
+  - Ed25519 SSH host keys and RSA test certificates remain classical authentication.
+- Playwright Chromium, Firefox, and WebKit are automation builds, not proof of branded Chrome, stock Firefox, Safari, or iOS behaviour. Playwright does not support branded Firefox.
+
+## Safety and authorisation boundaries
+
+- Provision only after Bob confirms functional Proxmox MCP access and identifies the intended node, storage, bridge/network, and VMID/CTID.
+- Preferred MVP: one **unprivileged Ubuntu 26.04 LXC with nesting**, running Docker Compose. Use an isolated lab network. Do not expose intentionally old/vulnerable clients or test services to untrusted networks.
+- Do not change production fleet configuration, existing LXCs/VMs, firewall rules, DNS, storage, or network bridges without explicit approval.
+- Do not scan or test third-party endpoints. External-target mode must require an explicit target supplied by the operator and document that the operator is responsible for authorisation.
+- Do not commit credentials, Proxmox tokens, private keys, host secrets, or sensitive network details. Use environment files/templates and secret stores appropriately.
+- Keep destructive operations separate from routine `up`/`test`; destruction must target only the lab's recorded CTID/resources.
+- Preserve unrelated work in every Git repository. Commit only project/article files within scope.
+
+## Required architecture
+
+```text
+Operator workstation
+  └── pqc-check / lab CLI
+      ├── Proxmox provisioning adapter (Bob's MCP may bootstrap; repo must document repeatable commands)
+      └── Docker Compose inside isolated unprivileged Ubuntu 26.04 LXC
+          ├── nginx + OpenSSL reference endpoints
+          ├── Apache httpd + mod_ssl reference endpoints
+          ├── OpenSSH reference endpoints
+          ├── private test CA + internal names
+          ├── versioned client containers
+          └── conformance runner + raw/machine/human-readable reports
+```
+
+The runner and policies must not be hard-coded to the lab. A target supplied for staging or another authorised system should use the same client adapters, policy evaluation, result schema, and reports.
+
+## Server profiles
+
+Implement explicit, independently addressable profiles where supported and verified:
+
+| Service | Profiles |
+|---|---|
+| nginx | distribution default, hybrid-preferred, hybrid-required, pure `MLKEM1024`, classical-only control |
+| Apache | equivalent TLS profiles through `mod_ssl`/OpenSSL where telemetry and configuration are proven |
+| OpenSSH | distribution default, hybrid-required, classical-only control; pure-PQ only if a real supported configuration is demonstrated |
+
+A classical-only control is mandatory for enforcement tests: success against a default server proves support, not removal of fallback.
+
+nginx documentation establishes `$ssl_curve` as the negotiated handshake group with OpenSSL 3.0+. `$ssl_curves` is the client-supported list and is not interchangeable. Apache configuration through `SSLOpenSSLConfCmd` is documented, but negotiated-group telemetry remains a feasibility item until tested.
+
+## Client matrix
+
+Start with a data-driven, extensible matrix:
+
+- current Ubuntu 26.04 OpenSSL, curl, and OpenSSH;
+- Playwright Chromium;
+- branded Chrome stable if a supportable installation/telemetry path is available;
+- Playwright Firefox and WebKit, labelled accurately;
+- older Ubuntu 22.04/24.04 and Debian oldstable clients as practical;
+- Dropbear and/or BusyBox clients for lightweight/embedded-relevant coverage.
+
+Do not silently substitute one browser/client for another. Record exact versions and image digests. Pin dependencies where practical and record any unavoidable floating channel such as Chrome stable.
+
+Stock Firefox via Selenium/geckodriver, real Safari/iOS, QEMU firmware, physical embedded devices, ML-DSA deployment, and network-impairment tests are later phases unless Bob implements them without weakening the MVP.
+
+## Policy model
+
+Version policies independently of the runner. Initial concepts:
+
+- `hybrid-preferred`: hybrid expected when both sides support it; classical fallback reported distinctly.
+- `hybrid-required`: normal hybrid connection succeeds and forced-classical control is rejected.
+- `pure-pq-required`: pure ML-KEM succeeds and hybrid/classical controls behave as the policy specifies.
+- `legacy-permitted`: classical fallback is intentionally allowed but never reported as PQ.
+- Authentication requirements are independent fields for certificate-signature and SSH host-key algorithms.
+
+Each result must include at least:
+
+- schema and policy versions;
+- unique test/correlation ID;
+- target and service/profile;
+- client name, exact version, and image digest where applicable;
+- expected and observed connection outcome;
+- protocol version, cipher, negotiated key exchange, and authentication algorithm where observable;
+- evidence source(s), raw log paths, timestamps, and final status;
+- failure reason or explicit unknown fields rather than inferred values.
+
+Statuses:
+
+- `PASS`: observed behaviour matches policy.
+- `FAIL`: observed behaviour contradicts policy.
+- `UNSUPPORTED`: client cannot express/perform the requested test.
+- `INCONCLUSIVE`: evidence is insufficient to establish the negotiated result.
+
+Expected rejection is a passing negative test, not a harness error. Unexpected rejection is a failure. An incapable client is not a passing client.
+
+## Browser evidence and determinism
+
+- Browser JavaScript alone is not assumed to expose TLS key exchange.
+- Use server-side negotiation telemetry and/or Chromium DevTools Protocol evidence. Verify fields against real sessions before relying on them.
+- Use fresh browser contexts/sessions and unique request IDs. Correlate each attempt with server logs.
+- If Apache or a browser cannot supply reliable group evidence, report `INCONCLUSIVE` for that field or use a separately labelled probe; never infer from page load success.
+- Browser sandboxing in nested unprivileged LXC is a Phase 0 spike. If it is unreliable, isolate only the browser runner in a small VM rather than making the LXC privileged by default.
+
+## Reports and UX
+
+Provide a simple, consistent command surface (Bob may choose implementation language, but README and article must use the real commands). Preferred shape:
+
+```sh
+make doctor       # prerequisites and configuration; no mutation
+make up           # idempotent create/start/bootstrap
+make test         # unit tests plus verifiable integration checks
+make matrix       # client/server conformance matrix
+make report       # validate and summarise the latest artifacts
+make down         # stop without deleting evidence/resources
+make destroy      # explicit lab-only cleanup
+```
+
+A single documented end-to-end command may wrap `up`, `test`, `matrix`, and `report`, but individual stages must remain available.
+
+Each run should produce a versioned directory such as `reports/<run-id>/` containing:
+
+- `summary.json` using a documented schema;
+- JUnit XML for CI;
+- a human-readable HTML and/or Markdown report;
+- raw client stdout/stderr and relevant server logs;
+- an environment manifest with Git commit, config hashes, versions, image digests, and target/profile identifiers.
+
+Reports must be validated by automated tests. Do not count a skipped, unsupported, or inconclusive result as a pass. The final console summary must agree with the actual machine-readable counts.
+
+## Testing requirements
+
+Use test-driven development for runner/parser/policy/report logic: preserve a failing test before each fix and run the relevant suite after every change.
+
+Required verifiable cases include:
+
+1. Policy parsing and version validation.
+2. Correct classification of pass, fail, unsupported, inconclusive, and expected rejection.
+3. No algorithm inference from connection success alone.
+4. Positive hybrid SSH negotiation with actual KEX and host-key evidence.
+5. Forced-classical SSH rejection against hybrid-required SSH.
+6. Positive hybrid TLS negotiation against nginx.
+7. Pure `MLKEM1024` TLS positive test and classical/TLS 1.2 negative controls where configured.
+8. Equivalent Apache cases where supported; otherwise explicit, documented limitations.
+9. At least one real automated browser run with independent negotiated-group evidence.
+10. At least one older/legacy client fallback or rejection result.
+11. Report schema validation, count reconciliation, and artifact completeness.
+12. Repeatability: two unchanged runs produce equivalent semantic results even if timestamps/run IDs differ.
+13. External-target parser/runner test using only a local fixture or explicitly authorised target.
+14. Teardown/safety tests proving cleanup cannot select unrelated resources.
+
+Unit tests should run without Proxmox. Integration tests must clearly state their prerequisites and must not be replaced by mocks in the final evidence.
+
+## Documentation requirements
+
+The private repository should include, at minimum:
+
+- `README.md`: purpose, limitations, prerequisites, quickstart, exact spin-up/test/report/stop/destroy commands, expected real output, troubleshooting, and cleanup.
+- `docs/PROJECT_BRIEF.md`: this brief, with current state kept accurate.
+- `docs/ARCHITECTURE.md`: trust boundaries, network, components, evidence flow, and external-target mode.
+- `docs/POLICIES.md`: versioned policy semantics and examples.
+- `docs/RESULTS.md` or schema reference: fields, statuses, report artifacts, and count rules.
+- `docs/TESTING.md`: unit versus integration coverage, exact commands, genuine output, and how to reproduce.
+- `docs/PROXMOX.md`: discovered/tested Proxmox version, isolated topology, required privileges, and safe teardown.
+- Example configuration files with secrets excluded.
+- Automated CI for unit/static/report-schema tests where feasible; integration tests that require Gavin's Proxmox must not be falsely represented as CI-green.
+
+All documentation output must come from real runs at the recorded commit. If a command is edited, rerun the literal block and refresh its output.
+
+## Delivery sequence
+
+### Phase 0 — access and feasibility
+
+1. Bob confirms Proxmox MCP and GitHub access and reports exact read-only findings to Poe.
+2. Agree CTID/node/storage/network and isolation before mutation.
+3. Create the private `pqc-interop-lab` repository and copy this brief to `docs/PROJECT_BRIEF.md`.
+4. Spike nested Docker, browser sandboxing, nginx group telemetry, Chromium/CDP evidence, and Apache configuration/telemetry. Save raw results and adjust the plan honestly.
+
+### Phase 1 — MVP
+
+Build idempotent provisioning, Compose reference services, versioned clients, policy runner, positive/negative tests, and JSON/JUnit/human-readable reports. Prove the exact quickstart from a clean checkout.
+
+### Phase 2 — compatibility coverage
+
+Add older distributions and lightweight clients, additional Playwright engines, and authorised external-target operation. Preserve accurate browser labels and evidence quality.
+
+### Phase 3 — optional expansion
+
+Physical-device adapters, stock branded browsers beyond Chrome, QEMU firmware, MTU/fragmentation/network impairment, and experimental ML-DSA authentication. These are not required to declare the MVP complete.
+
+### Article update — Poe only
+
+After independent verification:
+
+- revise the Ubuntu article around “What happens when I enforce this?”;
+- link the private repository appropriately for the current private-draft context;
+- pin commands/results to the tested commit;
+- include the exact environment spin-up, test, matrix, and report commands;
+- include genuine abbreviated output and a real result matrix with exact versions;
+- explain positive and negative controls, legacy fallback, evidence limitations, and transport-conformance scope;
+- retain accurate guidance/citations and existing disclosures;
+- execute every literal article command block;
+- render through the site's real PHP/Parsedown path and inspect HTML;
+- keep `published: false`; commit only the requested article changes. Pushing requires separate confirmation unless Gavin explicitly requests it.
+
+## Definition of done
+
+- [ ] Private GitHub repository existence and visibility independently verified with `gh` or API read-back.
+- [ ] Proxmox resources and isolation independently inspected; no unrelated resources changed.
+- [ ] Project brief and full documentation committed.
+- [ ] Clean-checkout prerequisites/up/test/matrix/report/down workflow executed successfully.
+- [ ] Unit and real integration results preserved with counts and raw logs.
+- [ ] Positive and negative SSH/TLS cases verified; no support-versus-enforcement conflation.
+- [ ] At least one browser and one legacy/lightweight client case backed by genuine evidence.
+- [ ] Reports validated, counts reconciled, and limitations explicit.
+- [ ] Two unchanged runs compared for semantic repeatability.
+- [ ] Poe independently reruns the exact commands intended for the article.
+- [ ] Article updated with genuine output, citations/source registry updated if needed, and real-site rendering verified.
+- [ ] Final response gives repository URL/commit, tested Proxmox/client versions, report location, actual test counts, article path, and any remaining limitations.
+
+## Useful official references
+
+- nginx SSL module and `$ssl_curve`: https://nginx.org/en/docs/http/ngx_http_ssl_module.html
+- Apache `mod_ssl`: https://httpd.apache.org/docs/2.4/mod/mod_ssl.html
+- Playwright browsers and branded-browser limitations: https://playwright.dev/docs/browsers
+- Chrome DevTools Protocol Network domain: https://chromedevtools.github.io/devtools-protocol/tot/Network/
+- Proxmox containers/nesting: https://pve.proxmox.com/pve-docs/chapter-pct.html
+- Ubuntu 26.04 release notes: https://documentation.ubuntu.com/release-notes/26.04/summary-for-lts-users
+- OpenSSH post-quantum notes: https://www.openssh.com/pq.html

@@ -1,0 +1,20 @@
+test_accepts_local_ssh_fixture (tests.test_targets.TargetTests.test_accepts_local_ssh_fixture) ... ok
+test_accepts_local_tls_fixture (tests.test_targets.TargetTests.test_accepts_local_tls_fixture) ... ok
+test_explicit_external_target_is_not_rewritten (tests.test_targets.TargetTests.test_explicit_external_target_is_not_rewritten) ... ok
+test_external_target_requires_explicit_authorisation_flag (tests.test_targets.TargetTests.test_external_target_requires_explicit_authorisation_flag) ... ok
+test_rejects_embedded_credentials (tests.test_targets.TargetTests.test_rejects_embedded_credentials) ... ok
+test_rejects_non_target_path (tests.test_targets.TargetTests.test_rejects_non_target_path) ... ok
+test_rejects_unsupported_scheme (tests.test_targets.TargetTests.test_rejects_unsupported_scheme) ... ok
+test_accepts_exact_lab_resource_and_confirmation (tests.test_safety.TeardownSafetyTests.test_accepts_exact_lab_resource_and_confirmation) ... ok
+test_refuses_boolean_ctid (tests.test_safety.TeardownSafetyTests.test_refuses_boolean_ctid) ... ok
+test_refuses_missing_or_mismatched_confirmation (tests.test_safety.TeardownSafetyTests.test_refuses_missing_or_mismatched_confirmation) ... ok
+test_refuses_privileged_container (tests.test_safety.TeardownSafetyTests.test_refuses_privileged_container) ... ok
+test_refuses_unexpected_bridge (tests.test_safety.TeardownSafetyTests.test_refuses_unexpected_bridge) ... ok
+test_refuses_unexpected_node (tests.test_safety.TeardownSafetyTests.test_refuses_unexpected_node) ... ok
+test_refuses_unmanaged_resource (tests.test_safety.TeardownSafetyTests.test_refuses_unmanaged_resource) ... ok
+test_refuses_unrelated_project (tests.test_safety.TeardownSafetyTests.test_refuses_unrelated_project) ... ok
+
+----------------------------------------------------------------------
+Ran 15 tests in 0.005s
+
+OK

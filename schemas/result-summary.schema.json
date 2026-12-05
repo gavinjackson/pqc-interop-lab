@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://gavinjackson.github.io/pqc-interop-lab/schemas/result-summary.schema.json",
+  "title": "pqc-interop-lab result summary",
+  "description": "Versioned schema for a conformance run summary. Negotiation evidence fields are required (nullable) so that missing evidence can never be silently omitted; consumers must see explicit nulls rather than inferred values.",
+  "type": "object",
+  "required": ["schema_version", "run_id", "timestamp", "summary", "results"],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": { "const": "1.0" },
+    "run_id": { "type": "string", "minLength": 1 },
+    "timestamp": { "type": "string", "format": "date-time" },
+    "summary": {
+      "type": "object",
+      "required": ["total", "pass", "fail", "unsupported", "inconclusive"],
+      "additionalProperties": false,
+      "properties": {
+        "total": { "type": "integer", "minimum": 0 },
+        "pass": { "type": "integer", "minimum": 0 },
+        "fail": { "type": "integer", "minimum": 0 },
+        "unsupported": { "type": "integer", "minimum": 0 },
+        "inconclusive": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "results": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "case_id", "target", "service", "client", "client_version",
+          "policy", "policy_version", "expected", "observed",
+          "key_exchange", "authentication", "protocol", "cipher",
+          "status", "reason", "evidence_sources"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "case_id": { "type": "string", "minLength": 1 },
+          "target": { "type": "string", "minLength": 1 },
+          "service": { "type": "string", "enum": ["ssh", "tls"] },
+          "client": { "type": "string", "minLength": 1 },
+          "client_version": { "type": "string", "minLength": 1 },
+          "policy": { "type": "string", "minLength": 1 },
+          "policy_version": { "type": "string", "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$" },
+          "expected": { "type": "string", "enum": ["success", "rejected"] },
+          "observed": { "type": "string", "enum": ["success", "rejected", "unsupported", "error"] },
+          "key_exchange": { "type": ["string", "null"] },
+          "authentication": { "type": ["string", "null"] },
+          "protocol": { "type": ["string", "null"] },
+          "cipher": { "type": ["string", "null"] },
+          "status": { "type": "string", "enum": ["PASS", "FAIL", "UNSUPPORTED", "INCONCLUSIVE"] },
+          "reason": { "type": "string" },
+          "evidence_sources": {
+            "type": "array",
+            "items": { "type": "string", "minLength": 1 }
+          }
+        }
+      }
+    }
+  }
+}

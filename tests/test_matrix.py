@@ -1,0 +1,80 @@
+"""Matrix definition loading and validation."""
+
+import json
+from pathlib import Path
+import tempfile
+import unittest
+
+from pqc_check.matrix import MatrixError, load_matrix
+
+
+def document(cases):
+    return {"schema_version": "1.0", "name": "test-matrix", "cases": cases}
+
+
+def valid_case(**overrides):
+    case = {
+        "case_id": "case-1",
+        "service": "tls",
+        "client": "u2604",
+        "client_tool": "openssl",
+        "server": "nginx",
+        "host": "nginx",
+        "port": 9443,
+        "profile": "default",
+        "policy": "hybrid-required-tls",
+        "expected": "success",
+    }
+    case.update(overrides)
+    return case
+
+
+def write_tmp(document_dict):
+    handle = tempfile.NamedTemporaryFile(
+        "w", suffix=".json", delete=False, encoding="utf-8")
+    json.dump(document_dict, handle)
+    handle.close()
+    return Path(handle.name)
+
+
+class LoadMatrixTests(unittest.TestCase):
+    def test_valid_matrix_loads(self):
+        matrix = load_matrix(write_tmp(document([valid_case()])))
+        self.assertEqual("test-matrix", matrix.name)
+        self.assertEqual("1.0", matrix.schema_version)
+        self.assertEqual("case-1", matrix.cases[0].case_id)
+        self.assertEqual(9443, matrix.cases[0].port)
+
+    def test_rejects_wrong_schema_version(self):
+        with self.assertRaisesRegex(MatrixError, "schema_version"):
+            doc = document([valid_case()])
+            doc["schema_version"] = "9.9"
+            load_matrix(write_tmp(doc))
+
+    def test_rejects_duplicate_case_ids(self):
+        with self.assertRaisesRegex(MatrixError, "duplicate"):
+            load_matrix(write_tmp(document([valid_case(), valid_case()])))
+
+    def test_rejects_unknown_service(self):
+        with self.assertRaisesRegex(MatrixError, "service"):
+            load_matrix(write_tmp(document([valid_case(service="ftp")])))
+
+    def test_rejects_unknown_expected(self):
+        with self.assertRaisesRegex(MatrixError, "expected"):
+            load_matrix(write_tmp(document([valid_case(expected="maybe")])))
+
+    def test_rejects_port_out_of_range(self):
+        with self.assertRaisesRegex(MatrixError, "port"):
+            load_matrix(write_tmp(document([valid_case(port=70000)])))
+
+    def test_rejects_unknown_client_tool(self):
+        with self.assertRaisesRegex(MatrixError, "client_tool"):
+            load_matrix(write_tmp(document([valid_case(client_tool="wget")])))
+
+    def test_missing_file_raises(self):
+        with self.assertRaises(MatrixError):
+            load_matrix(Path("/nonexistent/matrix.json"))
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,0 +1,9 @@
+{
+  "schema_version": "1.0",
+  "name": "hybrid-required-ssh",
+  "policy_version": "1.0.0",
+  "service": "ssh",
+  "key_exchange": {"any_of": ["mlkem768x25519-sha256"]},
+  "authentication": {"any_of": ["ssh-ed25519"]},
+  "protocol": {"any_of": ["SSH-2.0"]}
+}

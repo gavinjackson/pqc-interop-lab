@@ -1,0 +1,12 @@
+test_console_and_html_show_the_same_counts (tests.test_report.ReportTests.test_console_and_html_show_the_same_counts) ... ok
+test_count_reconciliation_rejects_tampering (tests.test_report.ReportTests.test_count_reconciliation_rejects_tampering) ... ok
+test_html_escapes_untrusted_result_fields (tests.test_report.ReportTests.test_html_escapes_untrusted_result_fields) ... ok
+test_junit_marks_unsupported_and_inconclusive_as_skipped (tests.test_report.ReportTests.test_junit_marks_unsupported_and_inconclusive_as_skipped) ... ok
+test_semantic_repeatability_ignores_run_identity (tests.test_report.ReportTests.test_semantic_repeatability_ignores_run_identity) ... ok
+test_summary_is_derived_from_result_statuses (tests.test_report.ReportTests.test_summary_is_derived_from_result_statuses) ... ok
+test_write_reports_emits_all_required_formats (tests.test_report.ReportTests.test_write_reports_emits_all_required_formats) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.005s
+
+OK

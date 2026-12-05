@@ -1,0 +1,8 @@
+{
+  "schema_version": "1.0",
+  "name": "hybrid-required-tls",
+  "policy_version": "1.0.0",
+  "service": "tls",
+  "key_exchange": {"any_of": ["X25519MLKEM768"]},
+  "protocol": {"any_of": ["TLSv1.3"]}
+}

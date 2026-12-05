@@ -1,0 +1,8 @@
+# 012-probes-green: PYTHONPATH=src python3 -m unittest discover -s tests
+# date: 2026-12-05T02:05:22Z
+..............................................
+----------------------------------------------------------------------
+Ran 46 tests in 0.086s
+
+OK
+exit=0

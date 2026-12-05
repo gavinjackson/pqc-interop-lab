@@ -1,0 +1,8 @@
+{
+  "schema_version": "1.0",
+  "name": "hybrid-preferred-tls",
+  "policy_version": "1.0.0",
+  "service": "tls",
+  "key_exchange": {"any_of": ["X25519MLKEM768", "X25519", "P-256"]},
+  "protocol": {"any_of": ["TLSv1.3", "TLSv1.2"]}
+}
