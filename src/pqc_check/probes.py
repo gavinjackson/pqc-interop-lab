@@ -23,6 +23,7 @@ class ProbeResult:
     protocol: str | None = None
     cipher: str | None = None
     alert: str | None = None  # observed TLS alert name, or "tcp_close"
+    resumed: bool | None = None  # None unless the probe attempted resumption
     detail: str = ""
 
 # Recorded server-refusal signatures (from lab transcripts, evidence/spike/).
@@ -74,7 +75,8 @@ def _classify_failure(text: str) -> str:
 
 
 _S_CLIENT_GROUP = re.compile(r"^Negotiated TLS1\.3 group: (\S+)", re.MULTILINE)
-_S_CLIENT_NEW = re.compile(r"^New, (TLSv[\d.]+|SSLv3), Cipher is (\S+)", re.MULTILINE)
+_S_CLIENT_SESSION = re.compile(
+    r"^(New|Reused), (TLSv[\d.]+|SSLv3), Cipher is (\S+)", re.MULTILINE)
 _S_CLIENT_TEMP_KEY = re.compile(
     r"^(?:Server|Peer) Temp Key: ([A-Za-z0-9-]+),", re.MULTILINE)
 _S_CLIENT_SIG = re.compile(r"Signature Algorithm: (\S+)")
@@ -99,22 +101,29 @@ def parse_s_client(text: str) -> ProbeResult:
     OpenSSL 3.5 prints "Negotiated TLS1.3 group: X" on success (or <NULL> on
     failure). OpenSSL 3.0 does not print that line; the negotiated key share
     is read from "Server Temp Key: X25519, 253 bits" instead.
+
+    A resumption probe (-sess_out then -sess_in) prints one session summary
+    line per connection. The LAST connection is the resumed one, so its
+    "Reused, ..." line, group and temp key are decisive; a single summary
+    line means resumption was not attempted (resumed stays None).
     """
-    session = _S_CLIENT_NEW.search(text)
-    if session is None or session.group(2) == "(NONE)":
+    sessions = _S_CLIENT_SESSION.findall(text)
+    if not sessions or sessions[-1][2] == "(NONE)":
         return _failure_result(text)
 
-    protocol = session.group(1)
-    cipher = session.group(2)
+    state, protocol, cipher = sessions[-1]
+    resumed = None
+    if len(sessions) > 1:
+        resumed = state == "Reused"
 
     group = None
-    group_match = _S_CLIENT_GROUP.search(text)
-    if group_match is not None and group_match.group(1) != "<NULL>":
-        group = group_match.group(1)
+    group_matches = [m for m in _S_CLIENT_GROUP.findall(text) if m != "<NULL>"]
+    if group_matches:
+        group = group_matches[-1]
     if group is None:
-        temp_key = _S_CLIENT_TEMP_KEY.search(text)
-        if temp_key is not None:
-            group = temp_key.group(1)
+        temp_keys = _S_CLIENT_TEMP_KEY.findall(text)
+        if temp_keys:
+            group = temp_keys[-1]
 
     # TLS-level authentication is the leaf key's signature over the
     # handshake, printed as "Peer signature type" (OpenSSL 3.0 and 3.5).
@@ -132,6 +141,7 @@ def parse_s_client(text: str) -> ProbeResult:
 
     return ProbeResult(classification="success", key_exchange=group,
                        authentication=auth, protocol=protocol, cipher=cipher,
+                       resumed=resumed,
                        detail=f"negotiated {protocol} {cipher}")
 
 

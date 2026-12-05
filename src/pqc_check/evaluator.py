@@ -16,6 +16,7 @@ class Observation:
     cipher: str | None = None
     failure_reason: str | None = None
     alert: str | None = None  # observed TLS alert name, or "tcp_close"
+    resumed: bool | None = None  # None unless the probe attempted resumption
 
 
 @dataclass(frozen=True)
@@ -42,6 +43,7 @@ def evaluate(
     observation: Observation,
     expected_connection: str,
     expected_alert: str | None = None,
+    require_resumption: bool = False,
 ) -> Evaluation:
     """Return PASS/FAIL/UNSUPPORTED/INCONCLUSIVE without inference."""
     if expected_connection not in {"success", "rejected"}:
@@ -84,6 +86,19 @@ def evaluate(
         return Evaluation(
             "FAIL", observation.failure_reason or "unexpected connection rejection"
         )
+
+    if require_resumption:
+        if observation.resumed is None:
+            return Evaluation(
+                "INCONCLUSIVE",
+                "resumption evidence unavailable: the transcript has no "
+                "session-reuse line, so resumption cannot be judged",
+            )
+        if observation.resumed is False:
+            return Evaluation(
+                "FAIL",
+                "resumption required but the server issued a new session",
+            )
 
     for field, observed, rule in (
         ("key_exchange", observation.key_exchange, policy.key_exchange),

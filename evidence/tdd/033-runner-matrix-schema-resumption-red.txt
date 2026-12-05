@@ -1,0 +1,86 @@
+cmd: PYTHONPATH=src python3 -m unittest discover -s tests
+utc: 2026-12-05T09:12:39Z
+
+.........................................F...........................................................E..F................FF.F..E.......
+======================================================================
+ERROR: test_resumed_field_serializes_and_defaults_to_null (test_report.ReportTests.test_resumed_field_serializes_and_defaults_to_null)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/gavinj/pqc-interop-lab/tests/test_report.py", line 101, in test_resumed_field_serializes_and_defaults_to_null
+    self.assertIsNone(report["results"][0]["resumed"])
+                      ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^
+KeyError: 'resumed'
+
+======================================================================
+ERROR: test_schema_requires_and_validates_resumed_field (test_schema.SchemaTests.test_schema_requires_and_validates_resumed_field)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/gavinj/pqc-interop-lab/tests/test_schema.py", line 29, in test_schema_requires_and_validates_resumed_field
+    del report["results"][0]["resumed"]
+        ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^
+KeyError: 'resumed'
+
+======================================================================
+FAIL: test_resumption_cases_present (test_matrix.ResumptionMatrixTests.test_resumption_cases_present)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/gavinj/pqc-interop-lab/tests/test_matrix.py", line 195, in test_resumption_cases_present
+    self.assertEqual(expected, set(by_id) & expected)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Items in the first set but not the second:
+'tls-apache-resumption-default-hybrid-u2604'
+'tls-nginx-resumption-hybrid-required-u2604'
+'tls-nginx-resumption-default-hybrid-u2604'
+'tls-nginx-resumption-classical-u2604'
+
+======================================================================
+FAIL: test_write_reports_emits_all_required_formats (test_report.ReportTests.test_write_reports_emits_all_required_formats)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/gavinj/pqc-interop-lab/tests/test_report.py", line 97, in test_write_reports_emits_all_required_formats
+    self.assertEqual(loaded["schema_version"], "1.2")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: '1.1' != '1.2'
+- 1.1
+?   ^
++ 1.2
+?   ^
+
+
+======================================================================
+FAIL: test_resume_combines_with_group_pinning (test_runner.ResumeCommandTests.test_resume_combines_with_group_pinning)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/gavinj/pqc-interop-lab/tests/test_runner.py", line 167, in test_resume_combines_with_group_pinning
+    self.assertEqual(2, command.count("-groups X25519MLKEM768"))
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 2 != 1
+
+======================================================================
+FAIL: test_resume_option_builds_two_step_session_command (test_runner.ResumeCommandTests.test_resume_option_builds_two_step_session_command)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/gavinj/pqc-interop-lab/tests/test_runner.py", line 157, in test_resume_option_builds_two_step_session_command
+    self.assertEqual(2, command.count("openssl s_client"))
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 2 != 1
+
+======================================================================
+FAIL: test_report_validates_against_versioned_json_schema (test_schema.SchemaTests.test_report_validates_against_versioned_json_schema)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/gavinj/pqc-interop-lab/tests/test_schema.py", line 21, in test_report_validates_against_versioned_json_schema
+    self.assertEqual(schema["properties"]["schema_version"]["const"], "1.2")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: '1.1' != '1.2'
+- 1.1
+?   ^
++ 1.2
+?   ^
+
+
+----------------------------------------------------------------------
+Ran 135 tests in 0.129s
+
+FAILED (failures=5, errors=2)
+exit=1

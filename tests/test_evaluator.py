@@ -123,3 +123,36 @@ class AlertAssertionTests(unittest.TestCase):
             "rejected")
         self.assertEqual(result.status, "PASS")
         self.assertIn("expected rejection", result.reason)
+
+
+class ResumptionEvaluationTests(unittest.TestCase):
+    """TLS 1.3 resumption stretch: a case only counts when the resumed
+    session verifiably retains the policy's key exchange."""
+
+    def test_resumed_session_with_required_kex_passes(self):
+        result = evaluate(policy(), observation(resumed=True), "success",
+                          require_resumption=True)
+        self.assertEqual(result.status, "PASS")
+
+    def test_new_session_when_resumption_required_fails(self):
+        result = evaluate(policy(), observation(resumed=False), "success",
+                          require_resumption=True)
+        self.assertEqual(result.status, "FAIL")
+        self.assertIn("resum", result.reason)
+
+    def test_missing_resumption_evidence_is_inconclusive(self):
+        result = evaluate(policy(), observation(resumed=None), "success",
+                          require_resumption=True)
+        self.assertEqual(result.status, "INCONCLUSIVE")
+
+    def test_resumption_not_required_by_default(self):
+        result = evaluate(policy(), observation(resumed=None), "success")
+        self.assertEqual(result.status, "PASS")
+
+    def test_resumed_session_with_wrong_kex_still_fails(self):
+        result = evaluate(
+            policy(),
+            observation(resumed=True, key_exchange="curve25519-sha256"),
+            "success", require_resumption=True)
+        self.assertEqual(result.status, "FAIL")
+        self.assertIn("key_exchange", result.reason)

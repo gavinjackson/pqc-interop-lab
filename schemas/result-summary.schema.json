@@ -6,7 +6,7 @@
   "required": ["schema_version", "run_id", "timestamp", "summary", "results"],
   "additionalProperties": false,
   "properties": {
-    "schema_version": { "const": "1.1" },
+    "schema_version": { "const": "1.2" },
     "run_id": { "type": "string", "minLength": 1 },
     "timestamp": { "type": "string", "minLength": 1 },
     "summary": {
@@ -30,7 +30,7 @@
           "policy", "policy_version", "expected", "observed",
           "key_exchange", "authentication", "protocol", "cipher",
           "status", "reason", "evidence_sources",
-          "pcap_path", "pcap_sha256", "traffic_bytes"
+          "pcap_path", "pcap_sha256", "traffic_bytes", "resumed"
         ],
         "additionalProperties": false,
         "properties": {
@@ -70,6 +70,10 @@
               "client_to_server": { "$ref": "#/$defs/flowBytes" },
               "server_to_client": { "$ref": "#/$defs/flowBytes" }
             }
+          },
+          "resumed": {
+            "type": ["boolean", "null"],
+            "description": "TLS 1.3 session-reuse verdict from the final connection's session line: true = Reused, false = New despite a ticket being presented, null = case did not attempt resumption"
           }
         }
       }

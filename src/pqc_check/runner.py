@@ -104,6 +104,20 @@ def build_probe_command(case: MatrixCase, run_id: str) -> str:
             args.append("-tls1_2")
         request = (f"GET {path} HTTP/1.1\\r\\nHost: {case.host}"
                    f"\\r\\nConnection: close\\r\\n\\r\\n")
+        if case.options.get("resume"):
+            # TLS 1.3 resumption probe: the first connection saves the
+            # post-handshake session ticket, the second replays it.
+            # stdin is held open with sleep so the ticket (which arrives
+            # after the handshake completes) is actually read before
+            # s_client exits; without it -sess_out never writes the file.
+            session_file = "/tmp/pqc-sess.bin"
+            base = " ".join(args)
+            return (f"rm -f {session_file}; "
+                    f"(printf '{request}'; sleep 2) | "
+                    f"{base} -sess_out {session_file} 2>&1; "
+                    f"printf '{request}' | "
+                    f"{base} -sess_in {session_file} 2>&1; "
+                    f"echo \"exit=$?\"")
         return f"printf '{request}' | {' '.join(args)} 2>&1; echo \"exit=$?\""
 
     if case.client_tool == "curl":
@@ -332,9 +346,11 @@ def _run_case(case: MatrixCase, policies_dir: Path, raw_dir: Path,
         authentication=parsed.authentication,
         protocol=parsed.protocol,
         cipher=parsed.cipher,
-        alert=parsed.alert)
+        alert=parsed.alert,
+        resumed=parsed.resumed)
     evaluation = evaluate(
-        policy, observation, case.expected, case.expected_alert)
+        policy, observation, case.expected, case.expected_alert,
+        require_resumption=bool(case.options.get("require_resumption")))
 
     status = evaluation.status
     reason = evaluation.reason
@@ -361,7 +377,7 @@ def _run_case(case: MatrixCase, policies_dir: Path, raw_dir: Path,
         status=status, reason=reason,
         evidence_sources=evidence_sources,
         pcap_path=pcap_rel, pcap_sha256=pcap_sha256,
-        traffic_bytes=traffic_bytes)
+        traffic_bytes=traffic_bytes, resumed=parsed.resumed)
 
 
 def run_case_summary(results: list[CaseResult]) -> dict[str, str]:

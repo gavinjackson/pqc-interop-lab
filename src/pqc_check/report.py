@@ -13,7 +13,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Iterable
 
-SCHEMA_VERSION = "1.1"
+SCHEMA_VERSION = "1.2"
 STATUSES = ("PASS", "FAIL", "UNSUPPORTED", "INCONCLUSIVE")
 
 
@@ -44,6 +44,10 @@ class CaseResult:
     pcap_path: str | None = None
     pcap_sha256: str | None = None
     traffic_bytes: dict[str, Any] | None = None
+    # None unless the case attempted TLS 1.3 session resumption
+    # (options.resume); True/False from the final connection's
+    # session-reuse line. Schema 1.2.
+    resumed: bool | None = None
 
     def __post_init__(self) -> None:
         if self.status not in STATUSES:
@@ -136,6 +140,8 @@ def render_console(report: dict[str, Any]) -> str:
             parts.append(
                 f"bytes={traffic['client_to_server']['total']}"
                 f"/{traffic['server_to_client']['total']}")
+        if row.get("resumed") is not None:
+            parts.append(f"resumed={'yes' if row['resumed'] else 'no'}")
         lines.append(" ".join(parts))
     lines.append(f"SUMMARY {summary_line(report['summary'])}")
     return "\n".join(lines) + "\n"

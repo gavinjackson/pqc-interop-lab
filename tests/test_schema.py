@@ -18,7 +18,17 @@ class SchemaTests(unittest.TestCase):
         schema = json.loads(SCHEMA_PATH.read_text())
         report = build_report([result()], "run-1", "2026-12-05T00:00:00Z")
         jsonschema.Draft202012Validator(schema).validate(report)
-        self.assertEqual(schema["properties"]["schema_version"]["const"], "1.1")
+        self.assertEqual(schema["properties"]["schema_version"]["const"], "1.2")
+
+    def test_schema_requires_and_validates_resumed_field(self):
+        import jsonschema
+
+        schema = json.loads(SCHEMA_PATH.read_text())
+        report = build_report([result()], "run-1", "2026-12-05T00:00:00Z")
+        jsonschema.Draft202012Validator(schema).validate(report)
+        del report["results"][0]["resumed"]
+        with self.assertRaises(jsonschema.ValidationError):
+            jsonschema.Draft202012Validator(schema).validate(report)
 
     def test_schema_rejects_result_missing_pcap_evidence_fields(self):
         import jsonschema

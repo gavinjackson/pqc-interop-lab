@@ -174,3 +174,27 @@ class RealMatrixTests(unittest.TestCase):
             policy = load_policy(self.REPO / "policies" / f"{case.policy}.json")
             # load_policy normalises an absent block to an empty dict.
             self.assertEqual({}, policy.authentication)
+
+
+class ResumptionMatrixTests(unittest.TestCase):
+    """The TLS 1.3 resumption stretch: cases exist and carry both the
+    probe-driving option (resume) and the evaluation requirement
+    (require_resumption)."""
+
+    REPO = Path(__file__).resolve().parent.parent
+
+    def test_resumption_cases_present(self):
+        matrix = load_matrix(self.REPO / "matrix" / "matrix.json")
+        by_id = {case.case_id: case for case in matrix.cases}
+        expected = {
+            "tls-nginx-resumption-default-hybrid-u2604",
+            "tls-nginx-resumption-hybrid-required-u2604",
+            "tls-nginx-resumption-classical-u2604",
+            "tls-apache-resumption-default-hybrid-u2604",
+        }
+        self.assertEqual(expected, set(by_id) & expected)
+        for case_id in sorted(expected):
+            self.assertTrue(by_id[case_id].options.get("resume"),
+                            f"{case_id}: options.resume missing")
+            self.assertTrue(by_id[case_id].options.get("require_resumption"),
+                            f"{case_id}: options.require_resumption missing")

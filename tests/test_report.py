@@ -94,7 +94,15 @@ class ReportTests(unittest.TestCase):
                 {"results.json", "junit.xml", "report.html", "console.txt"},
             )
             loaded = json.loads((Path(directory) / "results.json").read_text())
-            self.assertEqual(loaded["schema_version"], "1.1")
+            self.assertEqual(loaded["schema_version"], "1.2")
+
+    def test_resumed_field_serializes_and_defaults_to_null(self):
+        report = build_report([result()], "run-1", "2026-12-05T00:00:00Z")
+        self.assertIsNone(report["results"][0]["resumed"])
+        resumed_result = result()
+        object.__setattr__(resumed_result, "resumed", True)
+        report = build_report([resumed_result], "run-1", "2026-12-05T00:00:00Z")
+        self.assertIs(report["results"][0]["resumed"], True)
 
 # Genuine byte counts from tests/fixtures/tls-success-hybrid-u2604.pcap
 # (evidence/spike/pcap/ground-truth.txt), reused here as report payload.

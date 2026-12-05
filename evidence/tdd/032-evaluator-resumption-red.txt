@@ -1,0 +1,82 @@
+cmd: PYTHONPATH=src python3 -m unittest tests.test_evaluator -v
+utc: 2026-12-05T09:08:40Z
+
+test_rejection_with_matching_alert_passes (tests.test_evaluator.AlertAssertionTests.test_rejection_with_matching_alert_passes) ... ok
+test_rejection_with_wrong_alert_fails (tests.test_evaluator.AlertAssertionTests.test_rejection_with_wrong_alert_fails) ... ok
+test_rejection_without_alert_evidence_is_inconclusive (tests.test_evaluator.AlertAssertionTests.test_rejection_without_alert_evidence_is_inconclusive) ... ok
+test_rejection_without_alert_requirement_stays_generic (tests.test_evaluator.AlertAssertionTests.test_rejection_without_alert_requirement_stays_generic) ... ok
+test_does_not_infer_algorithm_from_connection_success (tests.test_evaluator.EvaluatorTests.test_does_not_infer_algorithm_from_connection_success) ... ok
+test_expected_rejection_is_a_passing_negative_test (tests.test_evaluator.EvaluatorTests.test_expected_rejection_is_a_passing_negative_test) ... ok
+test_fails_algorithm_mismatch_even_when_connection_succeeds (tests.test_evaluator.EvaluatorTests.test_fails_algorithm_mismatch_even_when_connection_succeeds) ... ok
+test_incapable_client_is_unsupported_not_pass (tests.test_evaluator.EvaluatorTests.test_incapable_client_is_unsupported_not_pass) ... ok
+test_legacy_policy_passes_with_explicit_classical_observation (tests.test_evaluator.EvaluatorTests.test_legacy_policy_passes_with_explicit_classical_observation) ... ok
+test_missing_authentication_evidence_is_inconclusive (tests.test_evaluator.EvaluatorTests.test_missing_authentication_evidence_is_inconclusive) ... ok
+test_passes_matching_positive_observation (tests.test_evaluator.EvaluatorTests.test_passes_matching_positive_observation) ... ok
+test_unexpected_rejection_fails (tests.test_evaluator.EvaluatorTests.test_unexpected_rejection_fails) ... ok
+test_unexpected_success_against_rejection_control_fails (tests.test_evaluator.EvaluatorTests.test_unexpected_success_against_rejection_control_fails) ... ok
+test_missing_resumption_evidence_is_inconclusive (tests.test_evaluator.ResumptionEvaluationTests.test_missing_resumption_evidence_is_inconclusive) ... ERROR
+test_new_session_when_resumption_required_fails (tests.test_evaluator.ResumptionEvaluationTests.test_new_session_when_resumption_required_fails) ... ERROR
+test_resumed_session_with_required_kex_passes (tests.test_evaluator.ResumptionEvaluationTests.test_resumed_session_with_required_kex_passes) ... ERROR
+test_resumed_session_with_wrong_kex_still_fails (tests.test_evaluator.ResumptionEvaluationTests.test_resumed_session_with_wrong_kex_still_fails) ... ERROR
+test_resumption_not_required_by_default (tests.test_evaluator.ResumptionEvaluationTests.test_resumption_not_required_by_default) ... ERROR
+
+======================================================================
+ERROR: test_missing_resumption_evidence_is_inconclusive (tests.test_evaluator.ResumptionEvaluationTests.test_missing_resumption_evidence_is_inconclusive)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/gavinj/pqc-interop-lab/tests/test_evaluator.py", line 144, in test_missing_resumption_evidence_is_inconclusive
+    result = evaluate(policy(), observation(resumed=None), "success",
+                                ~~~~~~~~~~~^^^^^^^^^^^^^^
+  File "/home/gavinj/pqc-interop-lab/tests/test_evaluator.py", line 31, in observation
+    return Observation(**values)
+TypeError: Observation.__init__() got an unexpected keyword argument 'resumed'
+
+======================================================================
+ERROR: test_new_session_when_resumption_required_fails (tests.test_evaluator.ResumptionEvaluationTests.test_new_session_when_resumption_required_fails)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/gavinj/pqc-interop-lab/tests/test_evaluator.py", line 138, in test_new_session_when_resumption_required_fails
+    result = evaluate(policy(), observation(resumed=False), "success",
+                                ~~~~~~~~~~~^^^^^^^^^^^^^^^
+  File "/home/gavinj/pqc-interop-lab/tests/test_evaluator.py", line 31, in observation
+    return Observation(**values)
+TypeError: Observation.__init__() got an unexpected keyword argument 'resumed'
+
+======================================================================
+ERROR: test_resumed_session_with_required_kex_passes (tests.test_evaluator.ResumptionEvaluationTests.test_resumed_session_with_required_kex_passes)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/gavinj/pqc-interop-lab/tests/test_evaluator.py", line 133, in test_resumed_session_with_required_kex_passes
+    result = evaluate(policy(), observation(resumed=True), "success",
+                                ~~~~~~~~~~~^^^^^^^^^^^^^^
+  File "/home/gavinj/pqc-interop-lab/tests/test_evaluator.py", line 31, in observation
+    return Observation(**values)
+TypeError: Observation.__init__() got an unexpected keyword argument 'resumed'
+
+======================================================================
+ERROR: test_resumed_session_with_wrong_kex_still_fails (tests.test_evaluator.ResumptionEvaluationTests.test_resumed_session_with_wrong_kex_still_fails)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/gavinj/pqc-interop-lab/tests/test_evaluator.py", line 155, in test_resumed_session_with_wrong_kex_still_fails
+    observation(resumed=True, key_exchange="curve25519-sha256"),
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/gavinj/pqc-interop-lab/tests/test_evaluator.py", line 31, in observation
+    return Observation(**values)
+TypeError: Observation.__init__() got an unexpected keyword argument 'resumed'
+
+======================================================================
+ERROR: test_resumption_not_required_by_default (tests.test_evaluator.ResumptionEvaluationTests.test_resumption_not_required_by_default)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/gavinj/pqc-interop-lab/tests/test_evaluator.py", line 149, in test_resumption_not_required_by_default
+    result = evaluate(policy(), observation(resumed=None), "success")
+                                ~~~~~~~~~~~^^^^^^^^^^^^^^
+  File "/home/gavinj/pqc-interop-lab/tests/test_evaluator.py", line 31, in observation
+    return Observation(**values)
+TypeError: Observation.__init__() got an unexpected keyword argument 'resumed'
+
+----------------------------------------------------------------------
+Ran 18 tests in 0.003s
+
+FAILED (errors=5)
+exit=1

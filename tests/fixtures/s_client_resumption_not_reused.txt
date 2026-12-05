@@ -1,0 +1,261 @@
+Connecting to 172.19.0.3
+depth=1 CN=pqc-interop-lab test CA, O=pqc-interop-lab, C=AU
+verify return:1
+depth=0 CN=nginx.lab, O=pqc-interop-lab, C=AU
+verify return:1
+CONNECTED(00000003)
+---
+Certificate chain
+ 0 s:CN=nginx.lab, O=pqc-interop-lab, C=AU
+   i:CN=pqc-interop-lab test CA, O=pqc-interop-lab, C=AU
+   a:PKEY: RSA, 3072 (bit); sigalg: sha256WithRSAEncryption
+   v:NotBefore: Dec  5 02:25:48 2026 GMT; NotAfter: Mar  9 02:25:48 2029 GMT
+---
+Server certificate
+-----BEGIN CERTIFICATE-----
+MIIEsjCCAxqgAwIBAgITMv5Dahq14P4tMzKybDs1uDj4qjANBgkqhkiG9w0BAQsF
+ADBJMSAwHgYDVQQDDBdwcWMtaW50ZXJvcC1sYWIgdGVzdCBDQTEYMBYGA1UECgwP
+cHFjLWludGVyb3AtbGFiMQswCQYDVQQGEwJBVTAeFw0yNjEyMDUwMjI1NDhaFw0y
+OTAzMDkwMjI1NDhaMDsxEjAQBgNVBAMMCW5naW54LmxhYjEYMBYGA1UECgwPcHFj
+LWludGVyb3AtbGFiMQswCQYDVQQGEwJBVTCCAaIwDQYJKoZIhvcNAQEBBQADggGP
+ADCCAYoCggGBAMTK89tXnVWyoPLLwcegY9stttfDRpkTNMGZhFqbkZ+Fn5zNA5Ff
+f1hzer6XP1c6Ht4oCOchzwa7kpxBh4Ponlc9WPWw7qztq1FcmpNIdUmyDKhx8MYn
+SPipqci95nmt6ia4n+SNTsmKei3OMsUfQ6YkTbr9nRCGQsNVrBma8+KnGyfDCOvq
+hK6gU9B2rRNfoHTuPmdAZqvlhCSMozaamoKndFlcSxSy7FPpkxivWkZVL1Y0MtFd
+MTqDeQMG0MJnCyIb2S3EElyfQSHOpTVpqnoaqjZ1gcmIs6ZMWzUIWzU+ekx4gD3I
+0qdSv3U796pKnVCSm0tZj9EMqxP90lT1UzyVffwCPQcHU2MgeYsH0mLcuV5PFFAt
+zGQz3agKwgOc9Gig9vbnjstOwl3tZJZw04x9rQvdYCkxDYOXwxoLBX9Fn5A0aJjk
+fAmdmTCAGEPSNapWVoJ4YphVm72y1N24siPPT9OanSCHNZgy/uEVTR4CrewK4G0G
+8pJh+W39c1hQZQIDAQABo4GgMIGdMEYGA1UdEQQ/MD2CBW5naW54ggZhcGFjaGWC
+BHNzaGSCCW5naW54LmxhYoIKYXBhY2hlLmxhYoIJbG9jYWxob3N0hwR/AAABMBMG
+A1UdJQQMMAoGCCsGAQUFBwMBMB0GA1UdDgQWBBS7vUawkZYxpYw7VEpABlNKdoet
+pDAfBgNVHSMEGDAWgBSaGK2vcm5KomZUSLeGn0xjKMk/GjANBgkqhkiG9w0BAQsF
+AAOCAYEAdRpk/26GhMtozq3HeFALQgoHWNrj6EyAcH3Hs2NV/lfJO1kS13sIg4uW
+xNKKWzWHfoUSa3ydtXFpfexPQyEfnW/XhKdtcJjlGbpLeCVB+TWAwWbMAd70h0HD
+z+j3hd+PPE8yPRI7DZuwBj83ed2WE7VoPpsQbOLs7ArkLSAKEKb+vEDYFzZKENnr
+DFc4lOO++qDwv7soecwU6proOwq1qVGRFOsHlcPZBeamYKkU8SuwwJ0BElOLoQNQ
+MbhxjUKZzaNmF/M/XXHEtO4I9fIhtpLLroe7mPmqDzw3uMwiqAJdPO9U1PNnAi4N
+AAM3J/zMLLR+l6jthgIatyTdNv9aXDppO1xF/ax6L2C7yr6toQUf4d8n8STgr5j6
+h82DsgkSwNruk4sqfMlRO80Z1+Tgn4yoYdXfmi4w0HVFBh8RMVtJ1V3EXg0JOpOG
+/tbuXvlTDJRxN6GTZ2kKWTawkceyDsn6D8GbF7cG6zYXtHOqaZVdtpfBl2l05icl
+BgDjPtZO
+-----END CERTIFICATE-----
+subject=CN=nginx.lab, O=pqc-interop-lab, C=AU
+issuer=CN=pqc-interop-lab test CA, O=pqc-interop-lab, C=AU
+---
+No client certificate CA names sent
+Peer signing digest: SHA256
+Peer signature type: rsa_pss_rsae_sha256
+Negotiated TLS1.3 group: X25519MLKEM768
+---
+SSL handshake has read 2978 bytes and written 1628 bytes
+Verification: OK
+---
+New, TLSv1.3, Cipher is TLS_AES_256_GCM_SHA384
+Protocol: TLSv1.3
+Server public key is 3072 bit
+This TLS version forbids renegotiation.
+Compression: NONE
+Expansion: NONE
+No ALPN negotiated
+Early data was not sent
+Verify return code: 0 (ok)
+---
+HTTP/1.1 404 Not Found
+Date: Sat, 05 Dec 2026 09:04:34 GMT
+Server: Apache/2.4.66 (Ubuntu)
+Content-Length: 309
+Connection: close
+Content-Type: text/html; charset=iso-8859-1
+
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/html4/strict.dtd">
+<html><head>
+<title>404 Not Found</title>
+</head><body>
+<h1>Not Found</h1>
+<p>The requested URL was not found on this server.</p>
+<hr>
+<address>Apache/2.4.66 (Ubuntu) Server at apache Port 443</address>
+</body></html>
+---
+Post-Handshake New Session Ticket arrived:
+SSL-Session:
+    Protocol  : TLSv1.3
+    Cipher    : TLS_AES_256_GCM_SHA384
+    Session-ID: 6A1AFB87E33BB9DE2625EAE947DB870A00DA9B5F5E16ED228A3DD2737B677E25
+    Session-ID-ctx: 
+    Resumption PSK: 291E47B357371B9453F052EA693157AFD33EED40C1079D7DE660C263C7B11C14FADA99F5FCE6966259DC2BF397EDF391
+    PSK identity: None
+    PSK identity hint: None
+    SRP username: None
+    TLS session ticket lifetime hint: 300 (seconds)
+    TLS session ticket:
+    0000 - 55 7d b3 86 fd fa 34 1a-63 f0 d2 b1 8c 6f 94 12   U}....4.c....o..
+    0010 - 52 59 e4 07 df 08 00 ac-f7 74 78 e3 f2 33 70 b7   RY.......tx..3p.
+
+    Start Time: 1796461474
+    Timeout   : 7200 (sec)
+    Verify return code: 0 (ok)
+    Extended master secret: no
+    Max Early Data: 0
+---
+read R BLOCK
+---
+Post-Handshake New Session Ticket arrived:
+SSL-Session:
+    Protocol  : TLSv1.3
+    Cipher    : TLS_AES_256_GCM_SHA384
+    Session-ID: A475EAA0A70461E6ABC7CE9143A2A91318EB3807423EE5FE4807AB4834438630
+    Session-ID-ctx: 
+    Resumption PSK: 79DF9D3828516365B4B17F25B64414C2871766373E56BD72B22B6D0EDF616317D0A4DA5AC96FB513C73AD4E3440043F9
+    PSK identity: None
+    PSK identity hint: None
+    SRP username: None
+    TLS session ticket lifetime hint: 300 (seconds)
+    TLS session ticket:
+    0000 - 1e f2 04 69 65 f5 40 16-00 a5 e3 ab e3 0a 5d 48   ...ie.@.......]H
+    0010 - d2 b7 71 05 59 a7 4b 59-f2 bc 5f 59 ce 42 12 ed   ..q.Y.KY.._Y.B..
+
+    Start Time: 1796461474
+    Timeout   : 7200 (sec)
+    Verify return code: 0 (ok)
+    Extended master secret: no
+    Max Early Data: 0
+---
+read R BLOCK
+closed
+Connecting to 172.19.0.7
+depth=1 CN=pqc-interop-lab test CA, O=pqc-interop-lab, C=AU
+verify return:1
+depth=0 CN=nginx.lab, O=pqc-interop-lab, C=AU
+verify return:1
+CONNECTED(00000003)
+---
+Certificate chain
+ 0 s:CN=nginx.lab, O=pqc-interop-lab, C=AU
+   i:CN=pqc-interop-lab test CA, O=pqc-interop-lab, C=AU
+   a:PKEY: RSA, 3072 (bit); sigalg: sha256WithRSAEncryption
+   v:NotBefore: Dec  5 02:25:48 2026 GMT; NotAfter: Mar  9 02:25:48 2029 GMT
+---
+Server certificate
+-----BEGIN CERTIFICATE-----
+MIIEsjCCAxqgAwIBAgITMv5Dahq14P4tMzKybDs1uDj4qjANBgkqhkiG9w0BAQsF
+ADBJMSAwHgYDVQQDDBdwcWMtaW50ZXJvcC1sYWIgdGVzdCBDQTEYMBYGA1UECgwP
+cHFjLWludGVyb3AtbGFiMQswCQYDVQQGEwJBVTAeFw0yNjEyMDUwMjI1NDhaFw0y
+OTAzMDkwMjI1NDhaMDsxEjAQBgNVBAMMCW5naW54LmxhYjEYMBYGA1UECgwPcHFj
+LWludGVyb3AtbGFiMQswCQYDVQQGEwJBVTCCAaIwDQYJKoZIhvcNAQEBBQADggGP
+ADCCAYoCggGBAMTK89tXnVWyoPLLwcegY9stttfDRpkTNMGZhFqbkZ+Fn5zNA5Ff
+f1hzer6XP1c6Ht4oCOchzwa7kpxBh4Ponlc9WPWw7qztq1FcmpNIdUmyDKhx8MYn
+SPipqci95nmt6ia4n+SNTsmKei3OMsUfQ6YkTbr9nRCGQsNVrBma8+KnGyfDCOvq
+hK6gU9B2rRNfoHTuPmdAZqvlhCSMozaamoKndFlcSxSy7FPpkxivWkZVL1Y0MtFd
+MTqDeQMG0MJnCyIb2S3EElyfQSHOpTVpqnoaqjZ1gcmIs6ZMWzUIWzU+ekx4gD3I
+0qdSv3U796pKnVCSm0tZj9EMqxP90lT1UzyVffwCPQcHU2MgeYsH0mLcuV5PFFAt
+zGQz3agKwgOc9Gig9vbnjstOwl3tZJZw04x9rQvdYCkxDYOXwxoLBX9Fn5A0aJjk
+fAmdmTCAGEPSNapWVoJ4YphVm72y1N24siPPT9OanSCHNZgy/uEVTR4CrewK4G0G
+8pJh+W39c1hQZQIDAQABo4GgMIGdMEYGA1UdEQQ/MD2CBW5naW54ggZhcGFjaGWC
+BHNzaGSCCW5naW54LmxhYoIKYXBhY2hlLmxhYoIJbG9jYWxob3N0hwR/AAABMBMG
+A1UdJQQMMAoGCCsGAQUFBwMBMB0GA1UdDgQWBBS7vUawkZYxpYw7VEpABlNKdoet
+pDAfBgNVHSMEGDAWgBSaGK2vcm5KomZUSLeGn0xjKMk/GjANBgkqhkiG9w0BAQsF
+AAOCAYEAdRpk/26GhMtozq3HeFALQgoHWNrj6EyAcH3Hs2NV/lfJO1kS13sIg4uW
+xNKKWzWHfoUSa3ydtXFpfexPQyEfnW/XhKdtcJjlGbpLeCVB+TWAwWbMAd70h0HD
+z+j3hd+PPE8yPRI7DZuwBj83ed2WE7VoPpsQbOLs7ArkLSAKEKb+vEDYFzZKENnr
+DFc4lOO++qDwv7soecwU6proOwq1qVGRFOsHlcPZBeamYKkU8SuwwJ0BElOLoQNQ
+MbhxjUKZzaNmF/M/XXHEtO4I9fIhtpLLroe7mPmqDzw3uMwiqAJdPO9U1PNnAi4N
+AAM3J/zMLLR+l6jthgIatyTdNv9aXDppO1xF/ax6L2C7yr6toQUf4d8n8STgr5j6
+h82DsgkSwNruk4sqfMlRO80Z1+Tgn4yoYdXfmi4w0HVFBh8RMVtJ1V3EXg0JOpOG
+/tbuXvlTDJRxN6GTZ2kKWTawkceyDsn6D8GbF7cG6zYXtHOqaZVdtpfBl2l05icl
+BgDjPtZO
+-----END CERTIFICATE-----
+subject=CN=nginx.lab, O=pqc-interop-lab, C=AU
+issuer=CN=pqc-interop-lab test CA, O=pqc-interop-lab, C=AU
+---
+No client certificate CA names sent
+Peer signing digest: SHA256
+Peer signature type: rsa_pss_rsae_sha256
+Negotiated TLS1.3 group: X25519MLKEM768
+---
+SSL handshake has read 2982 bytes and written 1722 bytes
+Verification: OK
+---
+New, TLSv1.3, Cipher is TLS_AES_256_GCM_SHA384
+Protocol: TLSv1.3
+Server public key is 3072 bit
+This TLS version forbids renegotiation.
+Compression: NONE
+Expansion: NONE
+No ALPN negotiated
+Early data was not sent
+Verify return code: 0 (ok)
+---
+DONE
+---
+Post-Handshake New Session Ticket arrived:
+SSL-Session:
+    Protocol  : TLSv1.3
+    Cipher    : TLS_AES_256_GCM_SHA384
+    Session-ID: 746F7AD3429C549072CFFA1E3AA3C8F759C112DEE1020118DA7AEA3CE273270A
+    Session-ID-ctx: 
+    Resumption PSK: 28882490FB3E8E9FDC795E4CB2C6EAC8FD6BFDDCE60BCB1DC6DC2D1237661DEC60CD28644EBA8EE3DBD60E07F8880C09
+    PSK identity: None
+    PSK identity hint: None
+    SRP username: None
+    TLS session ticket lifetime hint: 300 (seconds)
+    TLS session ticket:
+    0000 - c6 85 71 77 cc 49 a9 c1-5f e0 9c 42 f7 41 3f f9   ..qw.I.._..B.A?.
+    0010 - 66 ab e0 af a8 98 04 22-fd 5a f7 e6 ab 48 91 6f   f......".Z...H.o
+    0020 - 2d 4a 29 59 29 22 d8 63-58 29 18 79 13 a2 d0 03   -J)Y)".cX).y....
+    0030 - ec 45 7d ab fa ac 73 2b-93 c1 cf c4 e6 dc 50 e3   .E}...s+......P.
+    0040 - 53 c9 05 a9 45 01 a1 3f-9b fc 2e b7 ac 80 36 2a   S...E..?......6*
+    0050 - b5 07 84 93 ec 24 cf 5e-c2 6a ab fc c0 b8 1a 53   .....$.^.j.....S
+    0060 - 13 c8 46 7c 8c 4f c3 18-fb 36 7a aa 60 49 30 06   ..F|.O...6z.`I0.
+    0070 - d6 ef 15 37 19 a2 23 42-b7 9b ee 09 25 11 d8 18   ...7..#B....%...
+    0080 - 10 1d ac 79 b6 2e b0 c3-37 85 93 6c 86 12 b2 ba   ...y....7..l....
+    0090 - e3 d1 2f 7b a3 a0 e2 4e-bc 7e 3d 0d 40 71 c4 63   ../{...N.~=.@q.c
+    00a0 - bb 47 aa 4e 7f 11 5d 50-25 69 d0 8c 41 e5 8f d7   .G.N..]P%i..A...
+    00b0 - 47 71 80 5f bd e2 93 89-3e 0b 2c bf c8 cb 3a 21   Gq._....>.,...:!
+    00c0 - 90 d9 22 23 41 ea b2 5d-b0 2f cf 47 cf 5a cb ab   .."#A..]./.G.Z..
+    00d0 - 4b f8 13 e8 4e b4 a4 9b-22 43 75 d5 61 e7 74 f7   K...N..."Cu.a.t.
+
+    Start Time: 1796461476
+    Timeout   : 7200 (sec)
+    Verify return code: 0 (ok)
+    Extended master secret: no
+    Max Early Data: 0
+---
+read R BLOCK
+---
+Post-Handshake New Session Ticket arrived:
+SSL-Session:
+    Protocol  : TLSv1.3
+    Cipher    : TLS_AES_256_GCM_SHA384
+    Session-ID: 336DE3D4FF5EC8237C64A2531CCF5EDB1B6A87FFFF49481661183E9D1A5829C1
+    Session-ID-ctx: 
+    Resumption PSK: EEA1BB9C7364556F37ADF05A9424B1E428584D0D5D12BD5DEC58E6C0299DCEEBD4256E40B406E1B21E60E9516D671E62
+    PSK identity: None
+    PSK identity hint: None
+    SRP username: None
+    TLS session ticket lifetime hint: 300 (seconds)
+    TLS session ticket:
+    0000 - c6 85 71 77 cc 49 a9 c1-5f e0 9c 42 f7 41 3f f9   ..qw.I.._..B.A?.
+    0010 - 59 7d fb bc 1f b4 62 14-77 f9 7c 4a e3 df 53 56   Y}....b.w.|J..SV
+    0020 - 17 fd a3 07 9d 06 c3 db-e9 eb 13 b4 bd 46 b6 1b   .............F..
+    0030 - 17 81 93 59 7e e1 e8 65-0d 42 bc 67 75 dc 01 96   ...Y~..e.B.gu...
+    0040 - 96 aa f9 f6 33 5f e4 11-20 12 f6 6a 6a 19 aa cb   ....3_.. ..jj...
+    0050 - fa 10 92 bf a0 fc c5 f7-e5 89 15 ea 4c e6 99 88   ............L...
+    0060 - cc 9d bf 45 a9 fa 28 b1-72 d6 8c 6f 09 a2 2d 6e   ...E..(.r..o..-n
+    0070 - 4e 01 81 7f 22 f8 36 06-f1 75 7e 14 a9 f6 ed 98   N...".6..u~.....
+    0080 - c5 0d 9b a7 e2 67 6a 6d-06 69 6c fe 70 21 a5 58   .....gjm.il.p!.X
+    0090 - c4 9e 88 a2 98 7c c8 9d-c2 40 4c 49 35 e7 17 cd   .....|...@LI5...
+    00a0 - 27 42 7a 62 78 76 4a c2-87 73 a6 47 57 3f 58 eb   'BzbxvJ..s.GW?X.
+    00b0 - ad 1d 9d 79 f9 72 76 c1-bc 34 8f 95 42 bf 4d e0   ...y.rv..4..B.M.
+    00c0 - bf 75 f1 2d 37 e7 4a a2-7a 02 de ec 76 9a 17 85   .u.-7.J.z...v...
+    00d0 - 78 26 6f 9c a9 df dc e9-09 8e 4b fa 35 ab 25 c2   x&o.......K.5.%.
+
+    Start Time: 1796461476
+    Timeout   : 7200 (sec)
+    Verify return code: 0 (ok)
+    Extended master secret: no
+    Max Early Data: 0
+---
+read R BLOCK
+exit=0

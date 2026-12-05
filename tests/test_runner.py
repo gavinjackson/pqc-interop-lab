@@ -141,3 +141,32 @@ class GoProbeCommandTests(unittest.TestCase):
         from pqc_check.runner import CLIENT_IMAGES
         self.assertIn("u2604go", CLIENT_IMAGES)
         self.assertIn("golang-1.26-go", CLIENT_IMAGES["u2604go"])
+
+
+class ResumeCommandTests(unittest.TestCase):
+    """options.resume drives a two-step s_client probe: the first
+    connection saves a session ticket (-sess_out), the second replays
+    it (-sess_in). stdin stays open on the first connection so the
+    post-handshake NewSessionTicket is actually read."""
+
+    def test_resume_option_builds_two_step_session_command(self):
+        command = build_probe_command(
+            _case(case_id="tls-nginx-resumption-default-hybrid-u2604",
+                  options={"resume": True}),
+            "run-20261205T000000Z")
+        self.assertEqual(2, command.count("openssl s_client"))
+        self.assertIn("-sess_out /tmp/pqc-sess.bin", command)
+        self.assertIn("-sess_in /tmp/pqc-sess.bin", command)
+        self.assertIn("sleep 2", command)
+        self.assertIn("rm -f /tmp/pqc-sess.bin", command)
+
+    def test_resume_combines_with_group_pinning(self):
+        command = build_probe_command(
+            _case(options={"resume": True, "groups": "X25519MLKEM768"}),
+            "run-20261205T000000Z")
+        self.assertEqual(2, command.count("-groups X25519MLKEM768"))
+
+    def test_no_resume_option_keeps_single_connection_command(self):
+        command = build_probe_command(_case(), "run-20261205T000000Z")
+        self.assertEqual(1, command.count("openssl s_client"))
+        self.assertNotIn("-sess_out", command)

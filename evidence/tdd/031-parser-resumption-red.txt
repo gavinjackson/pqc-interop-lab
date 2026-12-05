@@ -1,0 +1,78 @@
+cmd: PYTHONPATH=src python3 -m unittest tests.test_probes -v
+utc: 2026-12-05T09:05:59Z
+
+test_curl_rejection_reports_handshake_failure_alert (tests.test_probes.AlertExtractionTests.test_curl_rejection_reports_handshake_failure_alert) ... ok
+test_s_client_apache_handshake_failure_alert (tests.test_probes.AlertExtractionTests.test_s_client_apache_handshake_failure_alert) ... ok
+test_s_client_handshake_failure_alert (tests.test_probes.AlertExtractionTests.test_s_client_handshake_failure_alert) ... ok
+test_s_client_protocol_version_alert (tests.test_probes.AlertExtractionTests.test_s_client_protocol_version_alert) ... ok
+test_s_client_tcp_close_without_alert (tests.test_probes.AlertExtractionTests.test_s_client_tcp_close_without_alert) ... ok
+test_ssh_rejection_has_no_tls_alert (tests.test_probes.AlertExtractionTests.test_ssh_rejection_has_no_tls_alert) ... ok
+test_success_transcript_has_no_alert (tests.test_probes.AlertExtractionTests.test_success_transcript_has_no_alert) ... ok
+test_handshake_alert_is_rejected (tests.test_probes.CurlParseTests.test_handshake_alert_is_rejected) ... ok
+test_success_reports_group_from_verbose_line (tests.test_probes.CurlParseTests.test_success_reports_group_from_verbose_line) ... ok
+test_classical_only_success (tests.test_probes.GoProbeTests.test_classical_only_success) ... ok
+test_default_hybrid_success (tests.test_probes.GoProbeTests.test_default_hybrid_success) ... ok
+test_forced_x25519_against_hybrid_required_rejection (tests.test_probes.GoProbeTests.test_forced_x25519_against_hybrid_required_rejection) ... ok
+test_mldsa65_listener_rejection (tests.test_probes.GoProbeTests.test_mldsa65_listener_rejection) ... ok
+test_pure_mlkem1024_listener_rejection (tests.test_probes.GoProbeTests.test_pure_mlkem1024_listener_rejection) ... ok
+test_unrecognised_output_is_error (tests.test_probes.GoProbeTests.test_unrecognised_output_is_error) ... ok
+test_classical_sigalgs_rejection_reports_handshake_failure (tests.test_probes.MldsaAuthenticationTests.test_classical_sigalgs_rejection_reports_handshake_failure) ... ok
+test_legacy_sslv3_alert_line_is_parsed (tests.test_probes.MldsaAuthenticationTests.test_legacy_sslv3_alert_line_is_parsed) ... ok
+test_mixed_chain_still_reports_mldsa65 (tests.test_probes.MldsaAuthenticationTests.test_mixed_chain_still_reports_mldsa65) ... ok
+test_pure_mldsa44_success (tests.test_probes.MldsaAuthenticationTests.test_pure_mldsa44_success) ... ok
+test_pure_mldsa65_success_reports_mldsa65 (tests.test_probes.MldsaAuthenticationTests.test_pure_mldsa65_success_reports_mldsa65) ... ok
+test_pure_mldsa87_success (tests.test_probes.MldsaAuthenticationTests.test_pure_mldsa87_success) ... ok
+test_rsa_classical_auth_reports_peer_signature_type (tests.test_probes.MldsaAuthenticationTests.test_rsa_classical_auth_reports_peer_signature_type) ... ok
+test_classical_offer_against_hybrid_only_server_is_rejected (tests.test_probes.SClientParseTests.test_classical_offer_against_hybrid_only_server_is_rejected) ... ok
+test_classical_only_success_reports_peer_temp_key (tests.test_probes.SClientParseTests.test_classical_only_success_reports_peer_temp_key) ... ok
+test_hybrid_success_reports_group_cipher_protocol (tests.test_probes.SClientParseTests.test_hybrid_success_reports_group_cipher_protocol) ... ok
+test_legacy_client_reports_temp_key_not_tls13_group (tests.test_probes.SClientParseTests.test_legacy_client_reports_temp_key_not_tls13_group) ... ok
+test_unreachable_target_is_error_not_rejected (tests.test_probes.SClientParseTests.test_unreachable_target_is_error_not_rejected) ... ok
+test_resumed_classical_session_reports_final_temp_key (tests.test_probes.SClientResumptionTests.test_resumed_classical_session_reports_final_temp_key) ... ERROR
+test_resumed_hybrid_session_reports_reuse_and_final_group (tests.test_probes.SClientResumptionTests.test_resumed_hybrid_session_reports_reuse_and_final_group) ... ERROR
+test_server_ignoring_ticket_reports_not_resumed (tests.test_probes.SClientResumptionTests.test_server_ignoring_ticket_reports_not_resumed) ... ERROR
+test_single_connection_probe_has_no_resumption_evidence (tests.test_probes.SClientResumptionTests.test_single_connection_probe_has_no_resumption_evidence) ... ERROR
+test_no_common_kex_is_rejected (tests.test_probes.SshParseTests.test_no_common_kex_is_rejected) ... ok
+test_success_reports_kex_hostkey_cipher (tests.test_probes.SshParseTests.test_success_reports_kex_hostkey_cipher) ... ok
+
+======================================================================
+ERROR: test_resumed_classical_session_reports_final_temp_key (tests.test_probes.SClientResumptionTests.test_resumed_classical_session_reports_final_temp_key)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/gavinj/pqc-interop-lab/tests/test_probes.py", line 77, in test_resumed_classical_session_reports_final_temp_key
+    self.assertTrue(result.resumed)
+                    ^^^^^^^^^^^^^^
+AttributeError: 'ProbeResult' object has no attribute 'resumed'
+
+======================================================================
+ERROR: test_resumed_hybrid_session_reports_reuse_and_final_group (tests.test_probes.SClientResumptionTests.test_resumed_hybrid_session_reports_reuse_and_final_group)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/gavinj/pqc-interop-lab/tests/test_probes.py", line 69, in test_resumed_hybrid_session_reports_reuse_and_final_group
+    self.assertTrue(result.resumed)
+                    ^^^^^^^^^^^^^^
+AttributeError: 'ProbeResult' object has no attribute 'resumed'
+
+======================================================================
+ERROR: test_server_ignoring_ticket_reports_not_resumed (tests.test_probes.SClientResumptionTests.test_server_ignoring_ticket_reports_not_resumed)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/gavinj/pqc-interop-lab/tests/test_probes.py", line 86, in test_server_ignoring_ticket_reports_not_resumed
+    self.assertFalse(result.resumed)
+                     ^^^^^^^^^^^^^^
+AttributeError: 'ProbeResult' object has no attribute 'resumed'
+
+======================================================================
+ERROR: test_single_connection_probe_has_no_resumption_evidence (tests.test_probes.SClientResumptionTests.test_single_connection_probe_has_no_resumption_evidence)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/gavinj/pqc-interop-lab/tests/test_probes.py", line 91, in test_single_connection_probe_has_no_resumption_evidence
+    self.assertIsNone(result.resumed)
+                      ^^^^^^^^^^^^^^
+AttributeError: 'ProbeResult' object has no attribute 'resumed'
+
+----------------------------------------------------------------------
+Ran 33 tests in 0.011s
+
+FAILED (errors=4)
+exit=1

@@ -1,0 +1,89 @@
+cmd: resumed-handshake pcap evidence, TLS 1.3 resumption stretch (three steps, see below)
+utc: 2026-12-05T09:22Z to 09:24Z
+
+NOTE on location: this transcript belongs in evidence/spike/resumption/
+alongside resumed-only-9443.pcap. That directory is currently root-owned
+(docker bind mount from the tcpdump capture sidecar created it), so the
+transcript is staged here until ownership is fixed with:
+  sudo chown -R gavinj:gavinj evidence/spike/resumption
+then: git mv evidence/spike/resumption-pcap.txt evidence/spike/resumption/06-resumed-handshake-pcap.txt
+
+Context: Poe's gate for the resumption stretch is wire-observable evidence:
+a ticket actually presented, an abbreviated handshake, and the resumed
+session verifiably retaining the hybrid key exchange. The matrix case
+pcaps (run-20261205T091602Z) contain both connections of each two-step
+probe; this spike isolates the RESUMED connection alone in its own pcap
+so the wire evidence is unambiguous.
+
+Step 1 - fetch a session ticket (uncaptured), then start a bounded
+capture sidecar and run ONLY the resumed connection:
+
+  docker exec lab-client-u2604 sh -c 'rm -f /tmp/pqc-ticket.bin; \
+    (printf "GET / HTTP/1.1\r\nHost: nginx\r\nConnection: close\r\n\r\n"; sleep 2) \
+    | openssl s_client -connect nginx:9443 -CAfile /pki/ca.crt -sess_out /tmp/pqc-ticket.bin ...'
+    New, TLSv1.3, Cipher is TLS_AES_256_GCM_SHA384
+    -rw-r--r-- 1 root root 2213 /tmp/pqc-ticket.bin
+
+  docker run -d --rm --name lab-capture-spike-resume \
+    --network container:lab-client-u2604 --cap-add NET_RAW --cap-add NET_ADMIN \
+    -v $PWD/evidence/spike/resumption:/capture \
+    --entrypoint timeout pqc-interop-lab-capture \
+    25 tcpdump -i any -nn -s0 -w /capture/resumed-only-9443.pcap tcp and port 9443
+
+  docker exec lab-client-u2604 sh -c 'printf "GET / HTTP/1.1\r\nHost: nginx\r\nConnection: close\r\n\r\n" \
+    | openssl s_client -connect nginx:9443 -CAfile /pki/ca.crt -sess_in /tmp/pqc-ticket.bin ...'
+    Negotiated TLS1.3 group: X25519MLKEM768
+    SSL handshake has read 1329 bytes and written 1900 bytes
+    Reused, TLSv1.3, Cipher is TLS_AES_256_GCM_SHA384
+
+Capture sidecar exited on its own after the 25 s bound (no docker stop).
+Zero capture containers left running.
+
+Step 2 - pcap integrity + record counts via the lab's own parser:
+
+  sha256sum evidence/spike/resumption/resumed-only-9443.pcap
+    4c18d0cf5b79242133245a29d1990662772a48db3cb146bc1475814c842ac4a0
+
+  parse_pcap('evidence/spike/resumption/resumed-only-9443.pcap', 9443):
+    packets: 15
+    client_to_server: total=1996 handshake=1826 alert=0 application_data=170
+    server_to_client: total=1811 handshake=1227 alert=0 application_data=584
+
+  (Note: for TLS 1.3 the record-level "handshake" figure only covers the
+  plaintext records - ClientHello/ServerHello/CCS. Everything after
+  ServerHello travels inside application_data records, encrypted. The
+  abbreviated-handshake signal therefore shows up in the DIRECTION TOTALS,
+  not the handshake subtotal.)
+
+Step 3 - ClientHello extension walk, resumed pcap vs the matrix run's
+full-handshake pcap for tls-nginx-default-hybrid-u2604 (sha256
+54041071e005dd11769067a92abf68aa7cc8c64b257137394044c9f381f2d874):
+
+  resumed-only-9443.pcap ClientHello:
+    extensions include 41(pre_shared_key) length=287, 45(psk_key_exchange_modes)=[1] (psk_dhe_ke),
+    51(key_share) groups: 4588 len=1216 (X25519MLKEM768), 29 len=32 (x25519)
+  full-handshake pcap ClientHello:
+    same extension set MINUS 41(pre_shared_key); key_share identical:
+    4588 len=1216 (X25519MLKEM768), 29 len=32 (x25519)
+
+Wire-level conclusions, all directly observed:
+
+  1. Ticket presented on the wire: extension 41 (pre_shared_key, 287
+     bytes) is present in the resumed ClientHello and absent from the
+     full-handshake ClientHello. psk_key_exchange_modes = psk_dhe_ke, so
+     the resume still performs fresh key exchange.
+  2. Hybrid kex retained across resumption: the resumed ClientHello's
+     key_share still leads with group 4588 (X25519MLKEM768), and the
+     server negotiated it (s_client: "Negotiated TLS1.3 group:
+     X25519MLKEM768" on the Reused connection).
+  3. Abbreviated handshake: server-to-client total collapses from
+     3735 bytes (full handshake, matrix case) to 1811 bytes (resumed
+     connection) - the certificate flight is gone. Client-to-server
+     grows from 1780 to 1996 bytes, the increase being the presented
+     ticket. Consistent with s_client's own accounting on the resumed
+     connection: read 1329 / written 1900.
+  4. Cross-check against the two-connection matrix case pcap
+     (tls-nginx-resumption-default-hybrid-u2604): s2c 5582 ~ 3735+1811,
+     c2s 3869 ~ 1780+1996. The isolated resumed connection accounts for
+     the second connection's bytes in the matrix case capture.
+exit=0

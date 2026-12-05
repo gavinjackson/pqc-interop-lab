@@ -59,6 +59,38 @@ class SClientParseTests(unittest.TestCase):
         self.assertEqual("error", result.classification)
 
 
+class SClientResumptionTests(unittest.TestCase):
+    """Two-connection (-sess_out/-sess_in) transcripts recorded from the
+    lab containers. The resumed connection's own evidence is decisive."""
+
+    def test_resumed_hybrid_session_reports_reuse_and_final_group(self):
+        result = parse_s_client(load("s_client_resumption_hybrid.txt"))
+        self.assertEqual("success", result.classification)
+        self.assertTrue(result.resumed)
+        self.assertEqual("X25519MLKEM768", result.key_exchange)
+        self.assertEqual("TLSv1.3", result.protocol)
+        self.assertEqual("TLS_AES_256_GCM_SHA384", result.cipher)
+
+    def test_resumed_classical_session_reports_final_temp_key(self):
+        result = parse_s_client(load("s_client_resumption_classical.txt"))
+        self.assertEqual("success", result.classification)
+        self.assertTrue(result.resumed)
+        self.assertEqual("X25519", result.key_exchange)
+        self.assertEqual("TLSv1.3", result.protocol)
+
+    def test_server_ignoring_ticket_reports_not_resumed(self):
+        # Genuine transcript: ticket minted by apache:10443, presented to
+        # nginx:9443, which correctly falls back to a full handshake.
+        result = parse_s_client(load("s_client_resumption_not_reused.txt"))
+        self.assertEqual("success", result.classification)
+        self.assertFalse(result.resumed)
+
+    def test_single_connection_probe_has_no_resumption_evidence(self):
+        result = parse_s_client(load("s_client_hybrid_success.txt"))
+        self.assertEqual("success", result.classification)
+        self.assertIsNone(result.resumed)
+
+
 class CurlParseTests(unittest.TestCase):
     def test_success_reports_group_from_verbose_line(self):
         result = parse_curl_verbose(load("curl_hybrid_success.txt"))
