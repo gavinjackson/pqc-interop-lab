@@ -1,0 +1,8 @@
+cmd: PYTHONPATH=src python3 -m unittest discover -s tests
+utc: 2026-12-05T08:08:25Z
+(note: first green attempt with '_GO_COMPLETE = "Handshake complete: true"' failed 2/112 - success fixtures say plain 'Handshake complete'; parser corrected to the genuine transcript)
+----------------------------------------------------------------------
+Ran 112 tests in 0.114s
+
+OK
+exit=0

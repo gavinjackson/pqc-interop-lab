@@ -1,0 +1,8 @@
+cmd: PYTHONPATH=src python3 -m unittest discover -s tests
+utc: 2026-12-05T08:13:50Z
+(note: two intermediate failures - (1) load_policy returns {} not None for an absent block; (2) the mldsa65-required-tls NEGATIVE case constrains auth, which is safe because evaluator.py returns on the rejection branch before policy fields are checked - test scoped to expected==success with the reason documented)
+----------------------------------------------------------------------
+Ran 120 tests in 0.264s
+
+OK
+exit=0

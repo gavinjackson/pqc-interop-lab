@@ -1,0 +1,36 @@
+# Toolchain spike (throwaway lab-spike-go-* containers, ubuntu:26.04)
+# $ apt-cache policy golang-1.26-go golang-go golang-1.24-go golang-1.25-go
+golang-1.26-go:
+  Installed: (none)
+  Candidate: 1.26.8-1~ubuntu0.26.04.2
+  Version table:
+     1.26.8-1~ubuntu0.26.04.2 500
+        500 http://archive.ubuntu.com/ubuntu resolute-updates/main amd64 Packages
+        500 http://security.ubuntu.com/ubuntu resolute-security/main amd64 Packages
+     1.26.0-1 500
+        500 http://archive.ubuntu.com/ubuntu resolute/main amd64 Packages
+golang-go:
+  Installed: (none)
+  Candidate: 2:1.26~1
+  Version table:
+     2:1.26~1 500
+        500 http://archive.ubuntu.com/ubuntu resolute/main amd64 Packages
+golang-1.24-go:
+  Installed: (none)
+  Candidate: 1.24.13-2
+  Version table:
+     1.24.13-2 500
+        500 http://archive.ubuntu.com/ubuntu resolute/universe amd64 Packages
+golang-1.25-go:
+  Installed: (none)
+  Candidate: 1.25.14-1~ubuntu0.26.04.1
+  Version table:
+     1.25.14-1~ubuntu0.26.04.1 500
+        500 http://archive.ubuntu.com/ubuntu resolute-updates/universe amd64 Packages
+        500 http://security.ubuntu.com/ubuntu resolute-security/universe amd64 Packages
+     1.25.7-2 500
+        500 http://archive.ubuntu.com/ubuntu resolute/universe amd64 Packages
+# $ go version (inside the same image after installing golang-1.26-go)
+go version go1.26.8 linux/amd64
+# constprobe.go references tls.MLKEM1024; genuine build result:
+./constprobe.go:10:33: undefined: tls.MLKEM1024

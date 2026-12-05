@@ -10,6 +10,7 @@ import unittest
 
 from pqc_check.probes import (
     parse_curl_verbose,
+    parse_go_probe,
     parse_s_client,
     parse_ssh_verbose,
 )
@@ -175,3 +176,49 @@ class MldsaAuthenticationTests(unittest.TestCase):
             load("s_client_mldsa65_pure_legacy_rejected.txt"))
         self.assertEqual("rejected", result.classification)
         self.assertEqual("handshake_failure", result.alert)
+
+
+class GoProbeTests(unittest.TestCase):
+    """Go client (crypto/tls) transcripts recorded from the lab spike.
+
+    Evidence-first note: Go exposes the peer leaf certificate's signature
+    algorithm but NOT the handshake (CertificateVerify) signature scheme,
+    so authentication is always None for the Go client. Policies for Go
+    cases must not constrain authentication.
+    """
+
+    def test_default_hybrid_success(self):
+        result = parse_go_probe(load("go_default_hybrid_success.txt"))
+        self.assertEqual("success", result.classification)
+        self.assertEqual("TLSv1.3", result.protocol)
+        self.assertEqual("TLS_CHACHA20_POLY1305_SHA256", result.cipher)
+        self.assertEqual("X25519MLKEM768", result.key_exchange)
+        self.assertIsNone(result.authentication)
+        self.assertIsNone(result.alert)
+
+    def test_classical_only_success(self):
+        result = parse_go_probe(load("go_classical_only_success.txt"))
+        self.assertEqual("success", result.classification)
+        self.assertEqual("X25519", result.key_exchange)
+        self.assertEqual("TLSv1.3", result.protocol)
+
+    def test_pure_mlkem1024_listener_rejection(self):
+        result = parse_go_probe(load("go_pure_mlkem1024_rejected.txt"))
+        self.assertEqual("rejected", result.classification)
+        self.assertEqual("handshake_failure", result.alert)
+        self.assertIsNone(result.key_exchange)
+
+    def test_mldsa65_listener_rejection(self):
+        result = parse_go_probe(load("go_mldsa65_pure_rejected.txt"))
+        self.assertEqual("rejected", result.classification)
+        self.assertEqual("handshake_failure", result.alert)
+
+    def test_forced_x25519_against_hybrid_required_rejection(self):
+        result = parse_go_probe(
+            load("go_forced_x25519_on_hybrid_required_rejected.txt"))
+        self.assertEqual("rejected", result.classification)
+        self.assertEqual("handshake_failure", result.alert)
+
+    def test_unrecognised_output_is_error(self):
+        result = parse_go_probe("panic: something entirely unexpected\n")
+        self.assertEqual("error", result.classification)

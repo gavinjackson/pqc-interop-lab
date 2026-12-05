@@ -1,0 +1,4 @@
+Go version: go1.26.8
+Curve preferences: X25519
+Handshake error: remote error: tls: handshake failure
+exit=1

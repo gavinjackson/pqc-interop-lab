@@ -105,3 +105,16 @@ services:
     networks:
       - lab
     command: ["sleep", "infinity"]
+
+  client-u2604go:
+    build:
+      context: ./client-u2604go
+    container_name: lab-client-u2604go
+    depends_on:
+      pki-init:
+        condition: service_completed_successfully
+    volumes:
+      - pki:/pki:ro
+    networks:
+      - lab
+    command: ["sleep", "infinity"]

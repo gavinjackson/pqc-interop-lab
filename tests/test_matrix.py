@@ -134,3 +134,43 @@ class RealMatrixTests(unittest.TestCase):
                 self.REPO / "policies" / f"mldsa{level}-required-tls.json")
             self.assertEqual([f"ML-DSA-{level}"],
                              policy.authentication["any_of"])
+
+    def test_go_client_cases_present(self):
+        matrix = load_matrix(self.REPO / "matrix" / "matrix.json")
+        go_cases = {case.case_id: case for case in matrix.cases
+                    if case.client_tool == "go"}
+        expected = {
+            "tls-go-default-hybrid-u2604go",
+            "tls-go-hybrid-required-u2604go",
+            "tls-go-classical-only-u2604go",
+            "tls-go-pure-mlkem1024-rejected-u2604go",
+            "tls-go-mldsa65-pure-rejected-u2604go",
+            "tls-go-hybrid-required-classical-control-u2604go",
+            "tls-go-apache-default-hybrid-u2604go",
+        }
+        self.assertEqual(expected, set(go_cases))
+        for case in go_cases.values():
+            self.assertEqual("u2604go", case.client)
+
+    def test_go_negative_cases_expect_handshake_failure(self):
+        matrix = load_matrix(self.REPO / "matrix" / "matrix.json")
+        negatives = {case.case_id: case for case in matrix.cases
+                     if case.client_tool == "go" and case.expected == "rejected"}
+        self.assertEqual(3, len(negatives))
+        for case in negatives.values():
+            self.assertEqual("handshake_failure", case.expected_alert)
+
+    def test_go_policies_do_not_constrain_authentication(self):
+        # Go's ConnectionState cannot observe the handshake-level signature,
+        # so any policy whose verdict would be computed from a Go observation
+        # must leave authentication free. Rejected cases are exempt: the
+        # policy is never evaluated against an observation when the handshake
+        # fails, so the mldsa65-required-tls negative is safe.
+        from pqc_check.policy import load_policy
+        matrix = load_matrix(self.REPO / "matrix" / "matrix.json")
+        for case in matrix.cases:
+            if case.client_tool != "go" or case.expected != "success":
+                continue
+            policy = load_policy(self.REPO / "policies" / f"{case.policy}.json")
+            # load_policy normalises an absent block to an empty dict.
+            self.assertEqual({}, policy.authentication)

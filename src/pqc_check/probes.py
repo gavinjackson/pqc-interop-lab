@@ -189,3 +189,78 @@ def _first_error_line(text: str) -> str:
         if stripped:
             return stripped[:200]
     return ""
+
+
+# --- Go client probe (clients/go/pqc-probe.go, evidence/spike/go/) ---------
+#
+# The probe prints flat key: value lines from crypto/tls.ConnectionState.
+# Go exposes the negotiated group (ConnectionState.CurveID), TLS version and
+# cipher, and the peer certificate chain, but NOT the handshake-level
+# (CertificateVerify) signature scheme. "Peer certificate signature
+# algorithm" is the issuer's signature over the leaf - for a mixed chain it
+# names the wrong algorithm - so authentication stays None and Go cases must
+# not be policy-checked on authentication.
+
+_GO_VERSION_MAP = {
+    "0x0304": "TLSv1.3",
+    "0x0303": "TLSv1.2",
+}
+
+_GO_HANDSHAKE_ERROR = re.compile(r"^Handshake error: (.*)$", re.M)
+_GO_REMOTE_ALERT = re.compile(r"remote error: tls: ([a-z0-9 ]+?)(?:\.|$)")
+_GO_TLS_VERSION = re.compile(r"^TLS version: (0x[0-9a-fA-F]+)$", re.M)
+_GO_CIPHER = re.compile(r"^Cipher suite: (\S+)$", re.M)
+_GO_CURVE = re.compile(r"^Curve: (\S+)$", re.M)
+_GO_COMPLETE = re.compile(r"^Handshake complete$", re.M)
+
+
+def parse_go_probe(text: str) -> ProbeResult:
+    """Parse pqc-probe (Go crypto/tls) output.
+
+    Success dialect (genuine transcript, go1.26.8):
+        Go version: go1.26.8
+        TLS version: 0x0304
+        Cipher suite: TLS_CHACHA20_POLY1305_SHA256
+        Curve: X25519MLKEM768
+        Peer certificate signature algorithm: SHA256-RSA
+        Peer public key algorithm: RSA
+        Handshake complete
+    Rejection dialect (server alert forwarded by Go):
+        Go version: go1.26.8
+        Handshake error: remote error: tls: handshake failure
+    """
+    if _GO_COMPLETE.search(text):
+        version_match = _GO_TLS_VERSION.search(text)
+        protocol = None
+        if version_match is not None:
+            protocol = _GO_VERSION_MAP.get(version_match.group(1))
+        cipher_match = _GO_CIPHER.search(text)
+        curve_match = _GO_CURVE.search(text)
+        return ProbeResult(
+            classification="success",
+            key_exchange=curve_match.group(1) if curve_match else None,
+            authentication=None,  # not observable from Go ConnectionState
+            protocol=protocol,
+            cipher=cipher_match.group(1) if cipher_match else None,
+            alert=None,
+            detail="go handshake complete",
+        )
+
+    error_match = _GO_HANDSHAKE_ERROR.search(text)
+    if error_match is not None:
+        alert_match = _GO_REMOTE_ALERT.search(error_match.group(1))
+        if alert_match is not None:
+            return ProbeResult(
+                classification="rejected",
+                alert=alert_match.group(1).strip().replace(" ", "_"),
+                detail=error_match.group(1).strip(),
+            )
+        # A Go handshake failure without a recognised remote-alert dialect:
+        # not a recorded rejection signature, so the evaluator must see
+        # INCONCLUSIVE rather than a guessed FAIL.
+        return ProbeResult(
+            classification="error",
+            detail=error_match.group(1).strip(),
+        )
+
+    return ProbeResult(classification="error", detail="unrecognised go probe output")

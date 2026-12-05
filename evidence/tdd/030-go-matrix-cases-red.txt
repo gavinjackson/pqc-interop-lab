@@ -1,0 +1,23 @@
+cmd: PYTHONPATH=src python3 -m unittest discover -s tests
+utc: 2026-12-05T08:10:24Z
+'tls-go-apache-default-hybrid-u2604go'
+'tls-go-pure-mlkem1024-rejected-u2604go'
+'tls-go-hybrid-required-u2604go'
+'tls-go-default-hybrid-u2604go'
+'tls-go-hybrid-required-classical-control-u2604go'
+'tls-go-classical-only-u2604go'
+
+======================================================================
+FAIL: test_go_negative_cases_expect_handshake_failure (test_matrix.RealMatrixTests.test_go_negative_cases_expect_handshake_failure)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/gavinj/pqc-interop-lab/tests/test_matrix.py", line 159, in test_go_negative_cases_expect_handshake_failure
+    self.assertEqual(3, len(negatives))
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+AssertionError: 3 != 0
+
+----------------------------------------------------------------------
+Ran 120 tests in 0.096s
+
+FAILED (failures=2)
+exit=0

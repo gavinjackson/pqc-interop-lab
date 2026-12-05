@@ -1,0 +1,25 @@
+cmd: PYTHONPATH=src python3 -m unittest discover -s tests
+utc: 2026-12-05T08:06:35Z
+...................................................E................................
+======================================================================
+ERROR: test_probes (unittest.loader._FailedTest.test_probes)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_probes
+Traceback (most recent call last):
+  File "/home/gavinj/.hermes/tools/python-3.14.9+20261021-linux-x64/lib/python3.14/unittest/loader.py", line 433, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "/home/gavinj/.hermes/tools/python-3.14.9+20261021-linux-x64/lib/python3.14/unittest/loader.py", line 374, in _get_module_from_name
+    __import__(name)
+    ~~~~~~~~~~^^^^^^
+  File "/home/gavinj/pqc-interop-lab/tests/test_probes.py", line 11, in <module>
+    from pqc_check.probes import (
+    ...<4 lines>...
+    )
+ImportError: cannot import name 'parse_go_probe' from 'pqc_check.probes' (/home/gavinj/pqc-interop-lab/src/pqc_check/probes.py)
+
+
+----------------------------------------------------------------------
+Ran 84 tests in 0.085s
+
+FAILED (errors=1)
+exit=0

@@ -1,0 +1,9 @@
+Go version: go1.26.8
+TLS version: 0x0304
+Cipher suite: TLS_CHACHA20_POLY1305_SHA256
+Curve: X25519MLKEM768
+Peer certificate signature algorithm: SHA256-RSA
+Peer public key algorithm: RSA
+Handshake complete
+HTTP status: 200
+exit=0

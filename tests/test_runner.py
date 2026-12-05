@@ -108,3 +108,36 @@ class CasePcapTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class GoProbeCommandTests(unittest.TestCase):
+    def test_go_command_embeds_run_scoped_path_and_ca(self):
+        command = build_probe_command(
+            _case(client="u2604go", client_tool="go"),
+            run_id="run-20990101T000000Z")
+        self.assertIn("pqc-probe -addr nginx:9443", command)
+        self.assertIn("-name nginx", command)
+        self.assertIn("-ca /pki/ca.crt", command)
+        self.assertIn("-path /probe/run-20990101T000000Z/tls-nginx-default-hybrid-u2604",
+                      command)
+
+    def test_go_groups_option_adds_curves_flag(self):
+        command = build_probe_command(
+            _case(client="u2604go", client_tool="go",
+                  options={"groups": "X25519"}),
+            run_id="run-A")
+        self.assertIn("-curves X25519", command)
+
+    def test_go_without_groups_omits_curves_flag(self):
+        command = build_probe_command(
+            _case(client="u2604go", client_tool="go"), run_id="run-A")
+        self.assertNotIn("-curves", command)
+
+    def test_go_version_command_is_genuine_runtime_version(self):
+        from pqc_check.runner import _VERSION_COMMANDS
+        self.assertEqual("pqc-probe -version", _VERSION_COMMANDS["go"])
+
+    def test_go_client_image_recorded(self):
+        from pqc_check.runner import CLIENT_IMAGES
+        self.assertIn("u2604go", CLIENT_IMAGES)
+        self.assertIn("golang-1.26-go", CLIENT_IMAGES["u2604go"])

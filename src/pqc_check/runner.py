@@ -22,16 +22,26 @@ from . import capture, pcap
 from .evaluator import Observation, evaluate
 from .matrix import Matrix, MatrixCase
 from .policy import load_policy
-from .probes import parse_curl_verbose, parse_s_client, parse_ssh_verbose
+from .probes import (
+    parse_curl_verbose,
+    parse_go_probe,
+    parse_s_client,
+    parse_ssh_verbose,
+)
 from .report import CaseResult
 
-CLIENT_IMAGES = {"u2604": "ubuntu:26.04", "u2204": "ubuntu:22.04"}
+CLIENT_IMAGES = {
+    "u2604": "ubuntu:26.04",
+    "u2204": "ubuntu:22.04",
+    "u2604go": "ubuntu:26.04 (golang-1.26-go)",
+}
 PROBE_TIMEOUT_SECONDS = 30
 
 _VERSION_COMMANDS = {
     "openssl": "openssl version",
     "curl": "curl --version | head -n1",
     "ssh": "ssh -V 2>&1",
+    "go": "pqc-probe -version",
 }
 
 
@@ -115,6 +125,13 @@ def build_probe_command(case: MatrixCase, run_id: str) -> str:
         args += ["-i /pki/lab_ed25519", f"lab@{case.host}", "true"]
         return f"{' '.join(args)} 2>&1; echo \"exit=$?\""
 
+    if case.client_tool == "go":
+        args = ["timeout 25 pqc-probe -addr", f"{case.host}:{case.port}",
+                "-name", case.host, "-ca /pki/ca.crt -path", path]
+        if groups:
+            args += ["-curves", groups]
+        return f"{' '.join(args)} 2>&1; echo \"exit=$?\""
+
     raise ValueError(f"no probe builder for tool {case.client_tool}")
 
 
@@ -122,6 +139,7 @@ _PARSERS = {
     "openssl": parse_s_client,
     "curl": parse_curl_verbose,
     "ssh": parse_ssh_verbose,
+    "go": parse_go_probe,
 }
 
 _EXIT_LINE = re.compile(r"^exit=(\d+)\s*$", re.MULTILINE)

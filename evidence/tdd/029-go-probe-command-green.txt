@@ -1,0 +1,7 @@
+cmd: PYTHONPATH=src python3 -m unittest discover -s tests
+utc: 2026-12-05T08:09:52Z
+----------------------------------------------------------------------
+Ran 117 tests in 0.159s
+
+OK
+exit=0

@@ -36,7 +36,19 @@ exact confirmation phrase `destroy pqc-interop-lab`.
 - **Versioned clients**: `ubuntu:26.04` (OpenSSL 3.5, OpenSSH with
   `mlkem768x25519-sha256`, ML-DSA-44/65/87 signature algorithms) and
   `ubuntu:22.04` (OpenSSL 3.0, OpenSSH 8.9, no ML-KEM, no ML-DSA) as the
-  legacy control.
+  legacy control, plus `ubuntu:26.04` with the Go toolchain
+  (`golang-1.26-go` pinned to `1.26.8-1~ubuntu0.26.04.2`, the exact apt
+  candidate recorded in `evidence/spike/go/toolchain.txt`) driving a
+  static `pqc-probe` binary (`docker/client-u2604go/pqc-probe.go`,
+  `CGO_ENABLED=0`, compiled at image build because the lab network has
+  no egress). The Go client negotiates X25519MLKEM768 by default in
+  Go 1.26.8. Limitation: `crypto/tls` does not expose the
+  handshake-level CertificateVerify signature scheme, so Go cases never
+  report `authentication`; policies applied to Go success cases must
+  therefore not constrain authentication (enforced by
+  `tests/test_matrix.py`). Go 1.26.8 defines no pure ML-KEM curve
+  (`tls.MLKEM1024` is undefined), so the pure-MLKEM1024 listener is a
+  genuine rejection case for the Go client.
 - **Test PKI**: generated once into a Docker volume by `pki-init`
   (idempotent; tops up pre-ML-DSA volumes in place). A private RSA-3072
   CA issues the classical server certificate (SANs for all services) and

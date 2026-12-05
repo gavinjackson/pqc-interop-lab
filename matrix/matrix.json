@@ -222,6 +222,56 @@
       "server": "apache", "host": "apache", "port": 10448,
       "profile": "mldsa65-mixed", "policy": "mldsa65-required-tls",
       "expected": "success"
+    },
+    {
+      "case_id": "tls-go-default-hybrid-u2604go",
+      "service": "tls", "client": "u2604go", "client_tool": "go",
+      "server": "nginx", "host": "nginx", "port": 9443,
+      "profile": "default", "policy": "hybrid-required-tls",
+      "expected": "success"
+    },
+    {
+      "case_id": "tls-go-hybrid-required-u2604go",
+      "service": "tls", "client": "u2604go", "client_tool": "go",
+      "server": "nginx", "host": "nginx", "port": 9444,
+      "profile": "hybrid-required", "policy": "hybrid-required-tls",
+      "expected": "success"
+    },
+    {
+      "case_id": "tls-go-classical-only-u2604go",
+      "service": "tls", "client": "u2604go", "client_tool": "go",
+      "server": "nginx", "host": "nginx", "port": 9446,
+      "profile": "classical-only", "policy": "legacy-permitted-tls",
+      "expected": "success"
+    },
+    {
+      "case_id": "tls-go-pure-mlkem1024-rejected-u2604go",
+      "service": "tls", "client": "u2604go", "client_tool": "go",
+      "server": "nginx", "host": "nginx", "port": 9445,
+      "profile": "pure-mlkem1024", "policy": "pure-pq-required-tls",
+      "expected": "rejected", "expected_alert": "handshake_failure"
+    },
+    {
+      "case_id": "tls-go-mldsa65-pure-rejected-u2604go",
+      "service": "tls", "client": "u2604go", "client_tool": "go",
+      "server": "nginx", "host": "nginx", "port": 9449,
+      "profile": "mldsa65-pure", "policy": "mldsa65-required-tls",
+      "expected": "rejected", "expected_alert": "handshake_failure"
+    },
+    {
+      "case_id": "tls-go-hybrid-required-classical-control-u2604go",
+      "service": "tls", "client": "u2604go", "client_tool": "go",
+      "server": "nginx", "host": "nginx", "port": 9444,
+      "profile": "hybrid-required", "policy": "hybrid-required-tls",
+      "expected": "rejected", "expected_alert": "handshake_failure",
+      "options": {"groups": "X25519"}
+    },
+    {
+      "case_id": "tls-go-apache-default-hybrid-u2604go",
+      "service": "tls", "client": "u2604go", "client_tool": "go",
+      "server": "apache", "host": "apache", "port": 10443,
+      "profile": "default", "policy": "hybrid-required-tls",
+      "expected": "success"
     }
   ]
 }
