@@ -60,16 +60,27 @@ exact confirmation phrase `destroy pqc-interop-lab`.
 - **Policies** (`policies/*.json`): versioned, semver `policy_version`,
   `schema_version: "1.0"`.
 - **Matrix** (`matrix/matrix.json`): versioned case list; the port map is
-  the profile matrix.
+  the profile matrix. Cases may opt into TLS 1.3 session-resumption
+  testing with `options.resume` (a two-step probe: the first connection
+  saves the post-handshake session ticket with `s_client -sess_out`,
+  the second replays it with `-sess_in`; judged from the `New,`/
+  `Reused,` session lines) and `options.require_resumption` (a fresh
+  session when resumption is required is FAIL, missing resumption
+  evidence is INCONCLUSIVE). Hybrid retention is verified, not assumed:
+  the resumed session must negotiate the policy key exchange, and the
+  spike evidence shows the resumed ClientHello carrying
+  `pre_shared_key` with `psk_dhe_ke` while still offering the hybrid
+  key_share.
 - **Reports** (`reports/<run-id>/`): `results.json` (report schema
-  `1.1`) validated against `schemas/result-summary.schema.json`, plus
+  `1.2`) validated against `schemas/result-summary.schema.json`, plus
   `console.txt`, `junit.xml`, `report.html`, a `manifest.json` (git
   commit, matrix/policy SHA-256, genuine tool versions, per-case pcap
   SHA-256s), and `raw/` - the unmodified client transcripts, server log
   lines and per-case packet captures behind every verdict. Each case
   records its pcap path, SHA-256 and TLS record byte counts (explicit
-  nulls when capture is disabled with `--no-capture`); byte counts are
-  evidence only and excluded from the repeatability digest.
+  nulls when capture is disabled with `--no-capture`) and a `resumed`
+  field (true/false/null); byte counts are evidence only and excluded
+  from the repeatability digest.
 
 ## Statuses
 
