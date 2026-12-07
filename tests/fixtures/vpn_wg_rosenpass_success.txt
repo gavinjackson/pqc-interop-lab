@@ -1,0 +1,32 @@
+# vpn-wireguard spike 01: rosenpass v0.2.3 + wireguard (positive)
+# date: 2026-12-07T09:57:08Z
+# rosenpass 0.2.3 static binary from https://github.com/rosenpass/rosenpass/releases/download/v0.2.3/rosenpass-x86_64-linux-0.2.3.tar
+# tarball sha256: 53158a8c339e3be1a9520b91c33a9e83eab05ea49af346cdb7e6eec522f2318b
+# rosenpass listens 9999, wg on 10000 (rp convention: wg port = rp port + 1)
+# note: rosenpass 0.2.3 prints nothing on a successful exchange; the evidence is the
+# wg peer psk field (dump line 2, field 2 != "(none)") plus handshake/transfer counters
+=== rosenpass exchange log (a side, verbose) ===
+WARNING: /usr/local/bin/rp: line 50: git: command not found
+=== wg show wg0 dump (a side: peer psk field must NOT be (none)) ===
+4BYOrsB4AfydBDUp9FdpJ8Dgd7vE/ay1/d82g1zjzXg=	Gu/y/s6Ujw7YQxDubwGr/HrU6DLCy1J4G0tE2i5R3wQ=	10000	off
+sGA//Kk6bW8aIl1DhH7losqVLldvRvYMfRJ/fLfX4F4=	UDhEIECdgSjFyE6mXWvbOd84rpfx+E5T4+45N8Wb4JI=	172.20.0.5:10000	10.10.0.0/24	0	0	0	off
+=== wg show wg0 (a side, human) after ping ===
+interface: wg0
+  public key: Gu/y/s6Ujw7YQxDubwGr/HrU6DLCy1J4G0tE2i5R3wQ=
+  private key: (hidden)
+  listening port: 10000
+
+peer: sGA//Kk6bW8aIl1DhH7losqVLldvRvYMfRJ/fLfX4F4=
+  preshared key: (hidden)
+  endpoint: 172.20.0.5:10000
+  allowed ips: 10.10.0.0/24
+  latest handshake: 3 seconds ago
+  transfer: 348 B received, 404 B sent
+=== tunnel ping (a -> b 10.10.0.2) ===
+PING 10.10.0.2 (10.10.0.2) 56(84) bytes of data.
+64 bytes from 10.10.0.2: icmp_seq=1 ttl=64 time=0.107 ms
+64 bytes from 10.10.0.2: icmp_seq=2 ttl=64 time=0.214 ms
+
+--- 10.10.0.2 ping statistics ---
+2 packets transmitted, 2 received, 0% packet loss, time 1007ms
+rtt min/avg/max/mdev = 0.107/0.160/0.214/0.053 ms

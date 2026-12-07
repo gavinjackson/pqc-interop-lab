@@ -1,0 +1,8 @@
+{
+  "schema_version": "1.0",
+  "name": "vpn-hybrid-required",
+  "policy_version": "1.0.0",
+  "service": "vpn",
+  "key_exchange": {"any_of": ["X25519MLKEM768"]},
+  "protocol": {}
+}

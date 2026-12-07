@@ -100,6 +100,78 @@ class ExpectedAlertTests(unittest.TestCase):
                 valid_case(expected="success", expected_alert="handshake_failure")])))
 
 
+class VpnMatrixTests(unittest.TestCase):
+    """Phase 3: VPN cases extend the matrix vocabulary.
+
+    Service 'vpn' with a dedicated 'vpn' client container and the four VPN
+    probe tools (swanctl, openvpn, rosenpass, wg). Rejected IPsec proposals
+    surface the genuine strongSwan alert 'no_proposal_chosen'; rejected
+    rosenpass installs surface 'psk_not_installed'/'no_handshake'.
+    """
+
+    def test_vpn_service_and_tools_accepted(self):
+        matrix = load_matrix(write_tmp(document([valid_case(
+            service="vpn", client="vpn", client_tool="swanctl",
+            server="ipsec", host="ipsec", port=500)])))
+        self.assertEqual("vpn", matrix.cases[0].service)
+        self.assertEqual("swanctl", matrix.cases[0].client_tool)
+
+    def test_all_vpn_client_tools_accepted(self):
+        for tool in ("swanctl", "openvpn", "rosenpass", "wg"):
+            matrix = load_matrix(write_tmp(document([valid_case(
+                service="vpn", client="vpn", client_tool=tool,
+                server="ipsec", host="ipsec", port=500)])))
+            self.assertEqual(tool, matrix.cases[0].client_tool)
+
+    def test_no_proposal_chosen_alert_accepted(self):
+        matrix = load_matrix(write_tmp(document([valid_case(
+            service="vpn", client="vpn", client_tool="swanctl",
+            server="ipsec", host="ipsec", port=500,
+            expected="rejected", expected_alert="no_proposal_chosen")])))
+        self.assertEqual("no_proposal_chosen", matrix.cases[0].expected_alert)
+
+    def test_rosenpass_rejection_alerts_accepted(self):
+        for alert in ("psk_not_installed", "no_handshake"):
+            matrix = load_matrix(write_tmp(document([valid_case(
+                service="vpn", client="vpn", client_tool="rosenpass",
+                server="wireguard", host="wireguard", port=10000,
+                expected="rejected", expected_alert=alert)])))
+            self.assertEqual(alert, matrix.cases[0].expected_alert)
+
+
+class VpnCaseInventoryTests(unittest.TestCase):
+    """The shipped matrix carries exactly 10 vpn cases (41 -> 51 total)."""
+
+    def setUp(self):
+        root = Path(__file__).resolve().parent.parent
+        self.matrix = load_matrix(root / "matrix" / "matrix.json")
+
+    def test_matrix_has_51_cases(self):
+        self.assertEqual(51, len(self.matrix.cases))
+
+    def test_ten_vpn_cases_cover_all_tools_and_servers(self):
+        vpn = [c for c in self.matrix.cases if c.service == "vpn"]
+        self.assertEqual(10, len(vpn))
+        self.assertEqual(
+            {"swanctl", "openvpn", "rosenpass", "wg"},
+            {c.client_tool for c in vpn})
+        self.assertEqual(
+            {"ipsec", "ipsec-legacy", "openvpn", "openvpn-classical",
+             "wireguard", "wireguard-stock"},
+            {c.server for c in vpn})
+        for case in vpn:
+            self.assertEqual("vpn", case.client)
+
+    def test_vpn_policies_exist_and_target_vpn_service(self):
+        from pqc_check.policy import load_policy
+        root = Path(__file__).resolve().parent.parent
+        vpn = [c for c in self.matrix.cases if c.service == "vpn"]
+        policies = {c.policy for c in vpn}
+        for name in policies:
+            policy = load_policy(root / "policies" / f"{name}.json")
+            self.assertEqual("vpn", policy.service)
+
+
 class RealMatrixTests(unittest.TestCase):
     """The shipped matrix.json and policies/ must stay consistent."""
 

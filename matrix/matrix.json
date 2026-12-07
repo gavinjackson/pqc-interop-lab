@@ -557,6 +557,151 @@
         "resume": true,
         "require_resumption": true
       }
+    },
+    {
+      "case_id": "vpn-ipsec-hybrid-required",
+      "service": "vpn",
+      "client": "vpn",
+      "client_tool": "swanctl",
+      "server": "ipsec",
+      "host": "ipsec",
+      "port": 500,
+      "profile": "default",
+      "policy": "vpn-hybrid-required",
+      "expected": "success",
+      "options": {
+        "ike_proposal": "aes256-sha256-x25519-ke1_mlkem768"
+      }
+    },
+    {
+      "case_id": "vpn-ipsec-classical-control-rejected",
+      "service": "vpn",
+      "client": "vpn",
+      "client_tool": "swanctl",
+      "server": "ipsec",
+      "host": "ipsec",
+      "port": 500,
+      "profile": "default",
+      "policy": "vpn-hybrid-required",
+      "expected": "rejected",
+      "expected_alert": "no_proposal_chosen",
+      "options": {
+        "ike_proposal": "aes256-sha256-x25519"
+      }
+    },
+    {
+      "case_id": "vpn-ipsec-legacy-classical",
+      "service": "vpn",
+      "client": "vpn",
+      "client_tool": "swanctl",
+      "server": "ipsec-legacy",
+      "host": "ipsec-legacy",
+      "port": 500,
+      "profile": "default",
+      "policy": "vpn-legacy-permitted",
+      "expected": "success",
+      "options": {
+        "ike_proposal": "aes256-sha256-x25519"
+      }
+    },
+    {
+      "case_id": "vpn-openvpn-hybrid-required",
+      "service": "vpn",
+      "client": "vpn",
+      "client_tool": "openvpn",
+      "server": "openvpn",
+      "host": "openvpn",
+      "port": 1194,
+      "profile": "default",
+      "policy": "vpn-hybrid-required",
+      "expected": "success"
+    },
+    {
+      "case_id": "vpn-openvpn-classical-legacy",
+      "service": "vpn",
+      "client": "vpn",
+      "client_tool": "openvpn",
+      "server": "openvpn-classical",
+      "host": "openvpn-classical",
+      "port": 1194,
+      "profile": "default",
+      "policy": "vpn-legacy-permitted",
+      "expected": "success",
+      "options": {
+        "tls_groups": "X25519"
+      }
+    },
+    {
+      "case_id": "vpn-openvpn-classical-control-rejected",
+      "service": "vpn",
+      "client": "vpn",
+      "client_tool": "openvpn",
+      "server": "openvpn",
+      "host": "openvpn",
+      "port": 1194,
+      "profile": "default",
+      "policy": "vpn-hybrid-required",
+      "expected": "rejected",
+      "expected_alert": "handshake_failure",
+      "options": {
+        "tls_groups": "X25519"
+      }
+    },
+    {
+      "case_id": "vpn-wireguard-rosenpass-pqsk",
+      "service": "vpn",
+      "client": "vpn",
+      "client_tool": "rosenpass",
+      "server": "wireguard",
+      "host": "wireguard",
+      "port": 10000,
+      "profile": "default",
+      "policy": "vpn-pqsk-required",
+      "expected": "success"
+    },
+    {
+      "case_id": "vpn-wireguard-rosenpass-psk-not-installed",
+      "service": "vpn",
+      "client": "vpn",
+      "client_tool": "rosenpass",
+      "server": "wireguard",
+      "host": "wireguard",
+      "port": 10000,
+      "profile": "default",
+      "policy": "vpn-pqsk-required",
+      "expected": "rejected",
+      "expected_alert": "psk_not_installed",
+      "options": {
+        "scenario": "psk_not_installed"
+      }
+    },
+    {
+      "case_id": "vpn-wireguard-rosenpass-no-handshake",
+      "service": "vpn",
+      "client": "vpn",
+      "client_tool": "rosenpass",
+      "server": "wireguard",
+      "host": "wireguard",
+      "port": 10000,
+      "profile": "default",
+      "policy": "vpn-pqsk-required",
+      "expected": "rejected",
+      "expected_alert": "no_handshake",
+      "options": {
+        "scenario": "no_handshake"
+      }
+    },
+    {
+      "case_id": "vpn-wireguard-stock-unsupported",
+      "service": "vpn",
+      "client": "vpn",
+      "client_tool": "wg",
+      "server": "wireguard-stock",
+      "host": "wireguard-stock",
+      "port": 10000,
+      "profile": "default",
+      "policy": "vpn-pqsk-required",
+      "expected": "success"
     }
   ]
 }

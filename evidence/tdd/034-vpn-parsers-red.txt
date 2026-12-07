@@ -1,0 +1,23 @@
+cmd: PYTHONPATH=src python3 -m unittest tests.test_vpn_probes -v
+utc: 2026-12-07T10:28:50Z
+test_vpn_probes (unittest.loader._FailedTest.test_vpn_probes) ... ERROR
+
+======================================================================
+ERROR: test_vpn_probes (unittest.loader._FailedTest.test_vpn_probes)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_vpn_probes
+Traceback (most recent call last):
+  File "/home/gavinj/.hermes/tools/python-3.14.9+20261021-linux-x64/lib/python3.14/unittest/loader.py", line 141, in loadTestsFromName
+    module = __import__(module_name)
+  File "/home/gavinj/pqc-interop-lab/tests/test_vpn_probes.py", line 14, in <module>
+    from pqc_check.probes import (
+    ...<4 lines>...
+    )
+ImportError: cannot import name 'parse_openvpn_log' from 'pqc_check.probes' (/home/gavinj/pqc-interop-lab/src/pqc_check/probes.py)
+
+
+----------------------------------------------------------------------
+Ran 1 test in 0.000s
+
+FAILED (errors=1)
+exit=1

@@ -1,0 +1,23 @@
+cmd: PYTHONPATH=src python3 -m unittest tests.test_vpn_probes -v
+utc: 2026-12-07T10:33:00Z
+test_classical_downgrade_reports_x25519 (tests.test_vpn_probes.OpenvpnParseTests.test_classical_downgrade_reports_x25519) ... ok
+test_default_negotiates_hybrid_group (tests.test_vpn_probes.OpenvpnParseTests.test_default_negotiates_hybrid_group) ... ok
+test_handshake_failure_alert_is_rejected (tests.test_vpn_probes.OpenvpnParseTests.test_handshake_failure_alert_is_rejected) ... ok
+test_ping_stats_parsed_numerically_not_by_substring (tests.test_vpn_probes.OpenvpnParseTests.test_ping_stats_parsed_numerically_not_by_substring) ... ok
+test_unrecognised_output_is_error (tests.test_vpn_probes.OpenvpnParseTests.test_unrecognised_output_is_error) ... ok
+test_installed_pq_psk_with_handshake_is_success (tests.test_vpn_probes.RosenpassParseTests.test_installed_pq_psk_with_handshake_is_success) ... ok
+test_installed_psk_without_handshake_is_rejected (tests.test_vpn_probes.RosenpassParseTests.test_installed_psk_without_handshake_is_rejected) ... ok
+test_missing_peer_line_is_rejected_psk_not_installed (tests.test_vpn_probes.RosenpassParseTests.test_missing_peer_line_is_rejected_psk_not_installed) ... ok
+test_unrecognised_output_is_error (tests.test_vpn_probes.RosenpassParseTests.test_unrecognised_output_is_error) ... ok
+test_classical_proposal_maps_to_x25519 (tests.test_vpn_probes.SwanctlParseTests.test_classical_proposal_maps_to_x25519) ... ok
+test_hybrid_success_reports_mlkem768_proposal (tests.test_vpn_probes.SwanctlParseTests.test_hybrid_success_reports_mlkem768_proposal) ... ok
+test_no_proposal_chosen_is_rejected_with_alert (tests.test_vpn_probes.SwanctlParseTests.test_no_proposal_chosen_is_rejected_with_alert) ... ok
+test_unrecognised_output_is_error_not_rejected (tests.test_vpn_probes.SwanctlParseTests.test_unrecognised_output_is_error_not_rejected) ... ok
+test_stock_wireguard_classical_tunnel_is_unsupported (tests.test_vpn_probes.WgStockParseTests.test_stock_wireguard_classical_tunnel_is_unsupported) ... ok
+test_unrecognised_output_is_error (tests.test_vpn_probes.WgStockParseTests.test_unrecognised_output_is_error) ... ok
+
+----------------------------------------------------------------------
+Ran 15 tests in 0.004s
+
+OK
+exit=0

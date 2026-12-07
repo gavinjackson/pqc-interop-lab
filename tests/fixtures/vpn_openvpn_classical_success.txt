@@ -1,0 +1,14 @@
+# vpn-openvpn spike 02: server pinned classical (OPENSSL_CONF Groups=X25519), client default
+# date: 2026-12-07T09:51:00Z
+# expect: handshake succeeds but downgrades to X25519 (classical control case)
+=== client log evidence ===
+2026-12-07 09:51:03 us=925318 Control Channel: TLSv1.3, cipher TLSv1.3 TLS_AES_256_GCM_SHA384, peer certificate: 3072 bits RSA, signature: RSA-SHA256, peer temporary key: 253 bits X25519, peer signing digest/type: rsa_pss_rsae_sha256 RSASSA-PSS, key agreement: x25519
+2026-12-07 09:51:04 us=937948 Initialization Sequence Completed
+=== tunnel ping ===
+PING 10.9.0.1 (10.9.0.1) 56(84) bytes of data.
+64 bytes from 10.9.0.1: icmp_seq=1 ttl=64 time=0.094 ms
+64 bytes from 10.9.0.1: icmp_seq=2 ttl=64 time=0.114 ms
+
+--- 10.9.0.1 ping statistics ---
+2 packets transmitted, 2 received, 0% packet loss, time 1050ms
+rtt min/avg/max/mdev = 0.094/0.104/0.114/0.010 ms

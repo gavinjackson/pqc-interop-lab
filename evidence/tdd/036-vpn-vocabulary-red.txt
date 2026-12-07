@@ -1,0 +1,33 @@
+cmd: PYTHONPATH=src python3 -m unittest tests.test_policy tests.test_matrix -v 2>&1 | tail -30
+utc: 2026-12-07T10:59:15Z
+        server="ipsec", host="ipsec", port=500)])))
+  File "/home/gavinj/pqc-interop-lab/src/pqc_check/matrix.py", line 72, in load_matrix
+    cases.append(_parse_case(index, raw, seen))
+                 ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+  File "/home/gavinj/pqc-interop-lab/src/pqc_check/matrix.py", line 93, in _parse_case
+    raise MatrixError(f"case {case_id}: service must be one of {SERVICES}")
+pqc_check.matrix.MatrixError: case case-1: service must be one of ('tls', 'ssh')
+
+======================================================================
+FAIL: test_matrix_has_51_cases (tests.test_matrix.VpnCaseInventoryTests.test_matrix_has_51_cases)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/gavinj/pqc-interop-lab/tests/test_matrix.py", line 150, in test_matrix_has_51_cases
+    self.assertEqual(51, len(self.matrix.cases))
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 51 != 41
+
+======================================================================
+FAIL: test_ten_vpn_cases_cover_all_tools_and_servers (tests.test_matrix.VpnCaseInventoryTests.test_ten_vpn_cases_cover_all_tools_and_servers)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/gavinj/pqc-interop-lab/tests/test_matrix.py", line 154, in test_ten_vpn_cases_cover_all_tools_and_servers
+    self.assertEqual(10, len(vpn))
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+AssertionError: 10 != 0
+
+----------------------------------------------------------------------
+Ran 32 tests in 0.055s
+
+FAILED (failures=2, errors=5)
+exit=1

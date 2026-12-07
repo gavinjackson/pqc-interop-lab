@@ -274,3 +274,261 @@ def parse_go_probe(text: str) -> ProbeResult:
         )
 
     return ProbeResult(classification="error", detail="unrecognised go probe output")
+
+
+# --- VPN client probes (Phase 3, evidence/spike/vpn-*) ----------------------
+#
+# Ping corroboration is parsed numerically: "100% packet loss" contains the
+# substring "0% packet loss", so substring matching would misread a total
+# loss as success. Counts come from the summary line only.
+
+_PING_STATS = re.compile(r"(\d+) packets transmitted, (\d+) received")
+
+
+def _ping_stats(text: str) -> tuple[int, int] | None:
+    """Return (transmitted, received) from a ping summary line, or None."""
+    match = _PING_STATS.search(text)
+    if match is None:
+        return None
+    return int(match.group(1)), int(match.group(2))
+
+
+# --- swanctl (strongSwan IKEv2, RFC 9370 multi-ke) --------------------------
+
+_SWANCTL_NO_PROPOSAL = "NO_PROPOSAL_CHOSEN"
+_SWANCTL_ESTABLISHED = re.compile(
+    r"^(\S+): #\d+, ESTABLISHED, (IKEv\d),", re.MULTILINE)
+_SWANCTL_PROPOSAL = re.compile(
+    r"^  ([A-Z0-9_-]+(?:/[A-Z0-9_-]+)+)\s*$", re.MULTILINE)
+_SWANCTL_PEER_AUTH = re.compile(
+    r"authentication of '(?!.*myself)([^']+)' with ([A-Z0-9_]+) successful")
+_SWANCTL_ESP = re.compile(r"ESP:(\S+)")
+
+_SWANCTL_KEX_TOKENS = {
+    ("CURVE_25519", "KE1_ML_KEM_768"): "X25519MLKEM768",
+    ("CURVE_25519", "KE1_ML_KEM_1024"): "X25519MLKEM1024",
+    ("CURVE_25519",): "X25519",
+}
+_SWANCTL_KEX_PREFIXES = ("CURVE_", "KE0_", "KE1_", "KE2_", "KE3_", "KE4_",
+                         "KE5_", "KE6_", "KE7_")
+
+
+def _swanctl_kex(tokens: list[str]) -> tuple[str | None, list[str]]:
+    """Split an IKE proposal into (key exchange label, cipher tokens).
+
+    Key-exchange tokens are the CURVE_*/KEn_* members; everything else is
+    cipher/PRF material. Only combinations recorded in lab evidence map to
+    canonical labels.
+    """
+    kex = [t for t in tokens if t.startswith(_SWANCTL_KEX_PREFIXES)]
+    cipher = [t for t in tokens if not t.startswith(_SWANCTL_KEX_PREFIXES)]
+    label = _SWANCTL_KEX_TOKENS.get(tuple(kex))
+    if label is None and kex:
+        label = "+".join(kex)
+    return (label if kex else None), cipher
+
+
+def parse_swanctl(text: str) -> ProbeResult:
+    """Parse `swanctl --initiate` + `swanctl --list-sas` output.
+
+    strongSwan 6.0.4 (ubuntu:26.04) prints the IKE proposal with additional
+    key exchanges as KE1_ML_KEM_768 etc. (RFC 9370 IKE_INTERMEDIATE), e.g.
+    "AES_CBC-256/HMAC_SHA2_256_128/PRF_HMAC_SHA2_256/CURVE_25519/KE1_ML_KEM_768".
+    A rejected negotiation prints "received NO_PROPOSAL_CHOSEN notify error".
+    Anything else is "error" (INCONCLUSIVE), never a guessed verdict.
+    """
+    if _SWANCTL_NO_PROPOSAL in text:
+        return ProbeResult(
+            classification="rejected",
+            alert="no_proposal_chosen",
+            detail=_first_error_line(text) or "received NO_PROPOSAL_CHOSEN notify error",
+        )
+    established = _SWANCTL_ESTABLISHED.search(text)
+    proposal = _SWANCTL_PROPOSAL.search(text)
+    if established is None or proposal is None:
+        return ProbeResult(classification="error",
+                           detail="unrecognised swanctl output")
+    tokens = proposal.group(1).split("/")
+    kex, cipher_tokens = _swanctl_kex(tokens)
+    auth_match = _SWANCTL_PEER_AUTH.search(text)
+    esp_matches = _SWANCTL_ESP.findall(text)
+    detail = f"IKE_SA {established.group(1)} established"
+    if esp_matches:
+        # The [CFG] selected-proposal line prints ESP:AES_GCM_16_128 with
+        # underscores; the list-sas child line prints AES_GCM_16-128 - the
+        # latter is the negotiated child SA, so the last match wins.
+        detail += f"; ESP:{esp_matches[-1]}"
+    return ProbeResult(
+        classification="success",
+        key_exchange=kex,
+        authentication=auth_match.group(2) if auth_match else None,
+        protocol=established.group(2),
+        cipher="/".join(cipher_tokens) or None,
+        detail=detail,
+    )
+
+
+# --- OpenVPN (TLS control channel, OpenSSL group selection) -----------------
+
+_OPENVPN_CONTROL = re.compile(
+    r"Control Channel: (TLSv[\d.]+), cipher \S+ (\S+?),.*?"
+    r"key agreement: (\S+)")
+_OPENVPN_COMPLETED = "Initialization Sequence Completed"
+_OPENVPN_REJECTED = "TLS Error: TLS handshake failed"
+_OPENVPN_SIG = re.compile(r"signature: ([A-Za-z0-9-]+)")
+
+_OPENVPN_GROUP_NAMES = {"x25519": "X25519"}
+
+
+def _normalise_group(value: str) -> str:
+    return _OPENVPN_GROUP_NAMES.get(value, value)
+
+
+def parse_openvpn_log(text: str) -> ProbeResult:
+    """Parse an OpenVPN 2.7 client log (plus the appended ping summary).
+
+    OpenVPN 2.7.0 has no --tls-groups option; group pinning happens through
+    OPENSSL_CONF [system_default_sect]. On success it prints
+    "Control Channel: TLSv1.3, cipher TLSv1.3 TLS_AES_256_GCM_SHA384 ...
+    key agreement: X25519MLKEM768" (lowercase "x25519" in the classical
+    case). A rejected negotiation prints
+    "Received fatal SSL alert: handshake failure" then
+    "TLS Error: TLS handshake failed".
+    """
+    control = _OPENVPN_CONTROL.search(text)
+    if control is not None and _OPENVPN_COMPLETED in text:
+        sig = _OPENVPN_SIG.search(text)
+        detail = f"negotiated {control.group(1)} {control.group(2)}"
+        stats = _ping_stats(text)
+        if stats is not None:
+            detail += f"; tunnel ping {stats[1]}/{stats[0]} received"
+            if stats[1] == 0:
+                detail += " (data channel did not carry traffic)"
+        return ProbeResult(
+            classification="success",
+            key_exchange=_normalise_group(control.group(3)),
+            authentication=sig.group(1) if sig else None,
+            protocol=control.group(1),
+            cipher=control.group(2),
+            detail=detail,
+        )
+    if _OPENVPN_REJECTED in text:
+        stats = _ping_stats(text)
+        detail = _first_error_line(text)
+        if stats is not None:
+            detail += f"; tunnel ping {stats[1]}/{stats[0]} received"
+        return ProbeResult(
+            classification="rejected",
+            alert=_extract_alert(text),
+            detail=detail,
+        )
+    return ProbeResult(classification="error",
+                       detail="unrecognised openvpn output")
+
+
+# --- WireGuard / Rosenpass (PQ pre-shared keys) ------------------------------
+#
+# rosenpass 0.2.3 prints nothing on success; the evidence is WireGuard's own
+# state: `wg show <dev> dump` prints one 4-field interface line and one
+# 8-field peer line per peer (pubkey, preshared-key, endpoint, allowed-ips,
+# latest-handshake, transfer-rx, transfer-tx, keepalive), tab separated.
+
+_WG_DUMP_LINE = re.compile(r"^\S+\t\S+\t\S+\t\S+(?:\t\S+\t\S+\t\S+\t\S+)?$",
+                           re.MULTILINE)
+
+
+def _wg_peer_lines(text: str) -> list[list[str]]:
+    peers = []
+    for line in text.splitlines():
+        fields = line.split("\t")
+        if len(fields) == 8:
+            peers.append(fields)
+    return peers
+
+
+def _wg_dump_present(text: str) -> bool:
+    return any(len(line.split("\t")) == 4 for line in text.splitlines())
+
+
+def _wg_ping_note(text: str) -> str:
+    stats = _ping_stats(text)
+    if stats is None:
+        return ""
+    note = f"; tunnel ping {stats[1]}/{stats[0]} received"
+    if stats[1] == 0 and stats[0] > 0:
+        note += " (tunnel did not carry traffic)"
+    return note
+
+
+def parse_rosenpass(text: str) -> ProbeResult:
+    """Parse a Rosenpass probe: `wg show wg0 dump` plus corroboration.
+
+    rosenpass 0.2.3 prints nothing on success; the PQ evidence is the wg
+    peer preshared-key field holding a real base64 PSK (never "(none)").
+    Because the dump may be taken before the first handshake (the spike
+    evidence dumps first, pings after), a zero latest-handshake counter is
+    corroborated by a later "latest handshake:" line or by successful ping
+    replies. A PSK with no handshake evidence at all is "no_handshake";
+    a missing peer or "(none)" means the PSK was never installed.
+    """
+    peers = _wg_peer_lines(text)
+    if not peers:
+        if _wg_dump_present(text):
+            return ProbeResult(
+                classification="rejected",
+                alert="psk_not_installed",
+                detail="wg dump shows no peer: PQ pre-shared key not installed"
+                + _wg_ping_note(text),
+            )
+        return ProbeResult(classification="error",
+                           detail="unrecognised rosenpass/wg output")
+    psk, handshake = peers[0][1], int(peers[0][4])
+    if psk == "(none)":
+        return ProbeResult(
+            classification="rejected",
+            alert="psk_not_installed",
+            detail="wg peer preshared-key is (none)" + _wg_ping_note(text),
+        )
+    stats = _ping_stats(text)
+    corroborated = (
+        handshake > 0
+        or "latest handshake:" in text
+        or (stats is not None and stats[1] > 0)
+    )
+    if not corroborated:
+        return ProbeResult(
+            classification="rejected",
+            alert="no_handshake",
+            detail="PQ pre-shared key installed but no WireGuard handshake"
+            + _wg_ping_note(text),
+        )
+    return ProbeResult(
+        classification="success",
+        key_exchange="rosenpass-pqsk",
+        detail="peer pre-shared key installed by rosenpass"
+        + _wg_ping_note(text),
+    )
+
+
+def parse_wg_stock(text: str) -> ProbeResult:
+    """Parse a stock WireGuard probe (no rosenpass).
+
+    Stock WireGuard has no PQ mechanism, so a working tunnel with
+    preshared-key "(none)" is "unsupported" evidence (the evaluator maps
+    that to UNSUPPORTED, never FAIL).
+    """
+    peers = _wg_peer_lines(text)
+    if not peers:
+        return ProbeResult(classification="error",
+                           detail="unrecognised wg output")
+    psk, handshake = peers[0][1], int(peers[0][4])
+    if psk == "(none)" and handshake > 0:
+        return ProbeResult(
+            classification="unsupported",
+            detail="stock WireGuard tunnel up; preshared-key is (none) - "
+            "no PQ mechanism exists to satisfy the policy",
+        )
+    return ProbeResult(
+        classification="error",
+        detail=f"unexpected stock wg state (psk={psk}, handshake={handshake})",
+    )

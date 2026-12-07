@@ -28,6 +28,9 @@ PCAP_MAGIC_SWAPPED = 0xD4C3B2A1
 LINKTYPE_SLL2 = 276
 LINKTYPE_SLL = 113
 IPPROTO_TCP = 6
+IPPROTO_UDP = 17
+
+_PROTOCOLS = {"tcp": IPPROTO_TCP, "udp": IPPROTO_UDP}
 
 TLS_CHANGE_CIPHER_SPEC = 20
 TLS_ALERT = 21
@@ -92,7 +95,8 @@ class _Packet:
     payload: bytes
 
 
-def _read_packets(path, server_port: int) -> list[_Packet]:
+def _read_packets(path, server_port: int,
+                  ip_proto: int = IPPROTO_TCP) -> list[_Packet]:
     with open(path, "rb") as handle:
         data = handle.read()
     if len(data) < 24:
@@ -125,25 +129,35 @@ def _read_packets(path, server_port: int) -> list[_Packet]:
             raise PcapError(f"{path}: truncated packet data")
         frame = data[offset:offset + incl_len]
         offset += incl_len
-        parsed = _parse_frame(frame, link_len, server_port)
+        parsed = _parse_frame(frame, link_len, server_port, ip_proto)
         if parsed is not None:
             packets.append(parsed)
     return packets
 
 
-def _parse_frame(frame: bytes, link_len: int, server_port: int) -> _Packet | None:
+def _parse_frame(frame: bytes, link_len: int, server_port: int,
+                 ip_proto: int = IPPROTO_TCP) -> _Packet | None:
     if len(frame) < link_len + 20:
         return None
     ip = frame[link_len:]
     if ip[0] >> 4 != 4:
         return None  # IPv6 or other; the lab is IPv4
     ihl = (ip[0] & 0x0F) * 4
-    if len(ip) < ihl + 20 or ip[9] != IPPROTO_TCP:
+    # Transport-header minimum: 20 bytes TCP, 8 bytes UDP.
+    transport_min = 20 if ip_proto == IPPROTO_TCP else 8
+    if len(ip) < ihl + transport_min or ip[9] != ip_proto:
         return None
     total_len = struct.unpack("!H", ip[2:4])[0]
-    src_port, dst_port, seq = struct.unpack("!HHI", ip[ihl:ihl + 8])
-    data_offset = (ip[ihl + 12] >> 4) * 4
-    payload = ip[ihl + data_offset:total_len]
+    if ip_proto == IPPROTO_TCP:
+        src_port, dst_port, seq = struct.unpack("!HHI", ip[ihl:ihl + 8])
+        data_offset = (ip[ihl + 12] >> 4) * 4
+        payload = ip[ihl + data_offset:total_len]
+    else:
+        # UDP: ports + length + checksum, then payload. No sequence
+        # numbers; there is no stream to reassemble.
+        src_port, dst_port = struct.unpack("!HH", ip[ihl:ihl + 4])
+        seq = 0
+        payload = ip[ihl + 8:total_len]
     if server_port not in (src_port, dst_port):
         return None
     return _Packet(src_port=src_port, dst_port=dst_port, seq=seq,
@@ -203,11 +217,25 @@ def _walk_tls_records(stream: bytes) -> dict[str, int] | None:
     return counts
 
 
-def parse_pcap(path, server_port: int, tls: bool = True) -> CaptureStats:
-    """Parse a capture of one flow against server_port into byte counts."""
-    packets = _read_packets(path, server_port)
+def parse_pcap(path, server_port: int, tls: bool = True,
+               protocol: str = "tcp") -> CaptureStats:
+    """Parse a capture of one flow against server_port into byte counts.
+
+    protocol is "tcp" or "udp". UDP (IKE/OpenVPN/WireGuard) has no stream
+    to reassemble, so tls is forced off: totals are wire truth, per-record
+    TLS fields stay None. ESP (IP protocol 50) is out of scope - the VPN
+    evidence ports are UDP 500/4500, 1194 and 10000.
+    """
+    if protocol not in _PROTOCOLS:
+        raise ValueError(f"protocol must be one of {sorted(_PROTOCOLS)}, "
+                         f"got {protocol!r}")
+    ip_proto = _PROTOCOLS[protocol]
+    if protocol != "tcp":
+        tls = False
+    packets = _read_packets(path, server_port, ip_proto)
     if not packets:
-        raise PcapError(f"{path}: no TCP packets for port {server_port}")
+        raise PcapError(f"{path}: no {protocol} packets for port "
+                        f"{server_port}")
     server_ports = {p.src_port for p in packets if p.src_port == server_port}
     if not server_ports:
         raise PcapError(f"{path}: no packets from server port {server_port}")

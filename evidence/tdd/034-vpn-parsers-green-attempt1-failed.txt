@@ -1,0 +1,72 @@
+cmd: PYTHONPATH=src python3 -m unittest tests.test_vpn_probes -v
+utc: 2026-12-07T10:29:59Z
+test_classical_downgrade_reports_x25519 (tests.test_vpn_probes.OpenvpnParseTests.test_classical_downgrade_reports_x25519) ... ok
+test_default_negotiates_hybrid_group (tests.test_vpn_probes.OpenvpnParseTests.test_default_negotiates_hybrid_group) ... FAIL
+test_handshake_failure_alert_is_rejected (tests.test_vpn_probes.OpenvpnParseTests.test_handshake_failure_alert_is_rejected) ... ok
+test_ping_stats_parsed_numerically_not_by_substring (tests.test_vpn_probes.OpenvpnParseTests.test_ping_stats_parsed_numerically_not_by_substring) ... ok
+test_unrecognised_output_is_error (tests.test_vpn_probes.OpenvpnParseTests.test_unrecognised_output_is_error) ... ok
+test_installed_pq_psk_with_handshake_is_success (tests.test_vpn_probes.RosenpassParseTests.test_installed_pq_psk_with_handshake_is_success) ... FAIL
+test_installed_psk_without_handshake_is_rejected (tests.test_vpn_probes.RosenpassParseTests.test_installed_psk_without_handshake_is_rejected) ... ok
+test_missing_peer_line_is_rejected_psk_not_installed (tests.test_vpn_probes.RosenpassParseTests.test_missing_peer_line_is_rejected_psk_not_installed) ... ok
+test_unrecognised_output_is_error (tests.test_vpn_probes.RosenpassParseTests.test_unrecognised_output_is_error) ... ok
+test_classical_proposal_maps_to_x25519 (tests.test_vpn_probes.SwanctlParseTests.test_classical_proposal_maps_to_x25519) ... FAIL
+test_hybrid_success_reports_mlkem768_proposal (tests.test_vpn_probes.SwanctlParseTests.test_hybrid_success_reports_mlkem768_proposal) ... FAIL
+test_no_proposal_chosen_is_rejected_with_alert (tests.test_vpn_probes.SwanctlParseTests.test_no_proposal_chosen_is_rejected_with_alert) ... ok
+test_unrecognised_output_is_error_not_rejected (tests.test_vpn_probes.SwanctlParseTests.test_unrecognised_output_is_error_not_rejected) ... ok
+test_stock_wireguard_classical_tunnel_is_unsupported (tests.test_vpn_probes.WgStockParseTests.test_stock_wireguard_classical_tunnel_is_unsupported) ... ok
+test_unrecognised_output_is_error (tests.test_vpn_probes.WgStockParseTests.test_unrecognised_output_is_error) ... ok
+
+======================================================================
+FAIL: test_default_negotiates_hybrid_group (tests.test_vpn_probes.OpenvpnParseTests.test_default_negotiates_hybrid_group)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/gavinj/pqc-interop-lab/tests/test_vpn_probes.py", line 71, in test_default_negotiates_hybrid_group
+    self.assertEqual("RSA-SHA256", result.authentication)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'RSA-SHA256' != 'RSA-SHA256,'
+- RSA-SHA256
++ RSA-SHA256,
+?           +
+
+
+======================================================================
+FAIL: test_installed_pq_psk_with_handshake_is_success (tests.test_vpn_probes.RosenpassParseTests.test_installed_pq_psk_with_handshake_is_success)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/gavinj/pqc-interop-lab/tests/test_vpn_probes.py", line 104, in test_installed_pq_psk_with_handshake_is_success
+    self.assertEqual("success", result.classification)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'success' != 'rejected'
+- success
++ rejected
+
+
+======================================================================
+FAIL: test_classical_proposal_maps_to_x25519 (tests.test_vpn_probes.SwanctlParseTests.test_classical_proposal_maps_to_x25519)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/gavinj/pqc-interop-lab/tests/test_vpn_probes.py", line 56, in test_classical_proposal_maps_to_x25519
+    self.assertEqual("success", result.classification)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'success' != 'error'
+- success
++ error
+
+
+======================================================================
+FAIL: test_hybrid_success_reports_mlkem768_proposal (tests.test_vpn_probes.SwanctlParseTests.test_hybrid_success_reports_mlkem768_proposal)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/gavinj/pqc-interop-lab/tests/test_vpn_probes.py", line 31, in test_hybrid_success_reports_mlkem768_proposal
+    self.assertEqual("success", result.classification)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'success' != 'error'
+- success
++ error
+
+
+----------------------------------------------------------------------
+Ran 15 tests in 0.013s
+
+FAILED (failures=4)
+exit=1

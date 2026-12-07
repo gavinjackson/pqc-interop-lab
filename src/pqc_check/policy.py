@@ -57,8 +57,8 @@ def load_policy(path: str | Path) -> Policy:
     if not isinstance(name, str) or not name:
         raise PolicyError("name must be a non-empty string")
     service = document.get("service")
-    if service not in {"ssh", "tls"}:
-        raise PolicyError("service must be 'ssh' or 'tls'")
+    if service not in {"ssh", "tls", "vpn"}:
+        raise PolicyError("service must be 'ssh', 'tls' or 'vpn'")
     return Policy(
         schema_version="1.0",
         policy_version=policy_version,

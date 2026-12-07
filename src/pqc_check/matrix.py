@@ -18,13 +18,15 @@ class MatrixError(ValueError):
 
 
 MATRIX_SCHEMA_VERSION = "1.0"
-SERVICES = ("tls", "ssh")
-CLIENT_TOOLS = ("openssl", "curl", "ssh", "go")
+SERVICES = ("tls", "ssh", "vpn")
+CLIENT_TOOLS = ("openssl", "curl", "ssh", "go", "swanctl", "openvpn",
+                "rosenpass", "wg")
 EXPECTED = ("success", "rejected")
 # Allowed negative-assertion values. A rejection case may name the alert it
 # expects; values come from genuine transcripts (evidence/spike/).
-ALERTS = ("handshake_failure", "protocol_version", "tcp_close")
-CLIENTS = ("u2604", "u2204", "u2604go")
+ALERTS = ("handshake_failure", "protocol_version", "tcp_close",
+          "no_proposal_chosen", "psk_not_installed", "no_handshake")
+CLIENTS = ("u2604", "u2204", "u2604go", "vpn")
 
 
 @dataclass(frozen=True)

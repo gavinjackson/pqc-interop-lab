@@ -25,12 +25,19 @@ class CaptureError(Exception):
     """The capture sidecar could not be started or produced no pcap."""
 
 
+_PROTOCOLS = ("tcp", "udp")
+
+
 def capture_name(run_id: str, case_id: str) -> str:
     return f"lab-capture-{run_id}-{case_id}"
 
 
 def start_command(name: str, client_container: str, host_dir: str,
-                  pcap_name: str, port: int) -> list[str]:
+                  pcap_name: str, port: int,
+                  protocol: str = "tcp") -> list[str]:
+    if protocol not in _PROTOCOLS:
+        raise ValueError(f"protocol must be one of {_PROTOCOLS}, "
+                         f"got {protocol!r}")
     return [
         "docker", "run", "-d", "--rm",
         "--name", name,
@@ -41,7 +48,7 @@ def start_command(name: str, client_container: str, host_dir: str,
         CAPTURE_IMAGE,
         "-i", "any", "-nn", "-s0",
         "-w", f"{CONTAINER_CAPTURE_DIR}/{pcap_name}",
-        f"tcp and port {port}",
+        f"{protocol} and port {port}",
     ]
 
 
@@ -55,10 +62,10 @@ def sha256_file(path) -> str:
 
 
 def start(name: str, client_container: str, host_dir: Path,
-          pcap_name: str, port: int) -> Path:
+          pcap_name: str, port: int, protocol: str = "tcp") -> Path:
     """Start the sidecar and wait until its pcap exists; return its path."""
     argv = start_command(name, client_container, str(host_dir.resolve()),
-                         pcap_name, port)
+                         pcap_name, port, protocol)
     proc = subprocess.run(argv, capture_output=True, text=True)
     if proc.returncode != 0:
         raise CaptureError(f"capture start failed: {proc.stderr.strip()}")

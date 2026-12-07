@@ -1,0 +1,8 @@
+{
+  "schema_version": "1.0",
+  "name": "vpn-pqsk-required",
+  "policy_version": "1.0.0",
+  "service": "vpn",
+  "key_exchange": {"any_of": ["rosenpass-pqsk"]},
+  "protocol": {}
+}

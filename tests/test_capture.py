@@ -52,5 +52,28 @@ class CaptureCommandTests(unittest.TestCase):
             "745bbcc8f742e558b174be8d2caca24b55c95f630ab843d770c3b4c10cdc5a19")
 
 
+class CaptureUdpTests(unittest.TestCase):
+    """VPN cases capture IKE/OpenVPN/WireGuard, all UDP (ESP excluded)."""
+
+    def test_start_command_udp_filter(self):
+        argv = capture.start_command(
+            "lab-capture-run-x-vpn-a", "lab-client-vpn",
+            "/run/raw", "vpn-a.pcap", 500, protocol="udp")
+        joined = " ".join(argv)
+        self.assertTrue(joined.endswith("udp and port 500"))
+        self.assertNotIn("tcp and port", joined)
+
+    def test_default_protocol_stays_tcp(self):
+        argv = capture.start_command(
+            "n", "lab-client-u2604", "/d", "f.pcap", 9443)
+        self.assertTrue(" ".join(argv).endswith("tcp and port 9443"))
+
+    def test_invalid_protocol_rejected(self):
+        with self.assertRaises(ValueError):
+            capture.start_command(
+                "n", "lab-client-vpn", "/d", "f.pcap", 500,
+                protocol="sctp")
+
+
 if __name__ == "__main__":
     unittest.main()

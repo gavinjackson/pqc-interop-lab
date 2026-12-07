@@ -1,0 +1,19 @@
+# vpn-openvpn spike 03: client pinned hybrid-only (OPENSSL_CONF Groups=X25519MLKEM768) vs classical-only server
+# date: 2026-12-07T09:52:02Z
+# expect: TLS handshake failure (no common group)
+=== client log evidence (first failure cycle) ===
+2026-12-07 09:51:16 us=402867 TLS: Initial packet from [AF_INET]172.20.0.2:1194, sid=56d0f3a3 14cd6f7a
+2026-12-07 09:51:16 us=403718 Received fatal SSL alert: handshake failure
+2026-12-07 09:51:16 us=403743 OpenSSL: error:0A000410:SSL routines::ssl/tls alert handshake failure:SSL alert number 40
+2026-12-07 09:51:16 us=403753 TLS_ERROR: BIO read tls_read_plaintext error
+2026-12-07 09:51:16 us=403761 TLS Error: TLS object -> incoming plaintext read error
+2026-12-07 09:51:16 us=403768 TLS Error: TLS handshake failed
+2026-12-07 09:51:16 us=408153 SIGUSR1[soft,tls-error] received, process restarting
+2026-12-07 09:51:18 us=410219 TLS: Initial packet from [AF_INET]172.20.0.2:1194, sid=bbfd2561 861470d0
+=== exit probe: tunnel ping (expect failure) ===
+PING 10.9.0.1 (10.9.0.1) 56(84) bytes of data.
+From 10.20.25.179 icmp_seq=1 Packet filtered
+
+--- 10.9.0.1 ping statistics ---
+1 packets transmitted, 0 received, +1 errors, 100% packet loss, time 0ms
+

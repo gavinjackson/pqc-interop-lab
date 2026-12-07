@@ -132,5 +132,68 @@ class MalformedPcapTests(unittest.TestCase):
         self.assertIsNone(stats.client_to_server.alert)
 
 
+class UdpTests(unittest.TestCase):
+    """VPN captures are UDP (IKE 500/4500, OpenVPN 1194, WireGuard 10000).
+
+    UDP has no stream to reassemble, so per-record TLS fields are never
+    claimed; totals count every UDP payload byte on the wire.
+    """
+
+    def _write_udp_pcap(self, packets: list[tuple[int, int, bytes]]) -> Path:
+        header = struct.pack("<IHHiIII", 0xA1B2C3D4, 2, 4, 0, 0, 65535, 276)
+
+        def packet(src_port, dst_port, payload):
+            udp_header = struct.pack("!HHHH", src_port, dst_port,
+                                     8 + len(payload), 0)
+            ip_total = 20 + len(udp_header) + len(payload)
+            ip_header = struct.pack("!BBHHHBBHII", 0x45, 0, ip_total, 1, 0,
+                                    64, 17, 0, 0x0A000001, 0x0A000002)
+            frame = struct.pack("!HHIHBB", 0x0800, 0, 1, 1, 4, 0) + b"\x00" * 8
+            data = frame + ip_header + udp_header + payload
+            return struct.pack("<IIII", 0, 0, len(data), len(data)) + data
+
+        body = b"".join(packet(*p) for p in packets)
+        handle = tempfile.NamedTemporaryFile(suffix=".pcap", delete=False)
+        handle.write(header + body)
+        handle.close()
+        return Path(handle.name)
+
+    def test_udp_totals_counted(self):
+        path = self._write_udp_pcap([
+            (51111, 500, b"A" * 300),   # IKE_SA_INIT request
+            (500, 51111, b"B" * 400),   # IKE_SA_INIT response
+            (51111, 500, b"C" * 100),   # IKE_INTERMEDIATE request
+        ])
+        stats = pcap.parse_pcap(path, server_port=500, protocol="udp")
+        self.assertEqual(stats.packets, 3)
+        self.assertEqual(stats.client_to_server.total, 400)
+        self.assertEqual(stats.server_to_client.total, 400)
+
+    def test_udp_tls_fields_are_none(self):
+        path = self._write_udp_pcap([
+            (51111, 500, b"A" * 10),
+            (500, 51111, b"B" * 10),
+        ])
+        stats = pcap.parse_pcap(path, server_port=500, protocol="udp")
+        self.assertIsNone(stats.client_to_server.handshake)
+        self.assertIsNone(stats.client_to_server.alert)
+        self.assertIsNone(stats.client_to_server.application_data)
+
+    def test_udp_with_no_packets_raises(self):
+        path = self._write_udp_pcap([(51111, 9999, b"X")])
+        with self.assertRaises(pcap.PcapError):
+            pcap.parse_pcap(path, server_port=500, protocol="udp")
+
+    def test_udp_packets_ignored_in_tcp_mode(self):
+        path = self._write_udp_pcap([(51111, 500, b"A" * 10)])
+        with self.assertRaises(pcap.PcapError):
+            pcap.parse_pcap(path, server_port=500)
+
+    def test_invalid_protocol_rejected(self):
+        path = self._write_udp_pcap([(51111, 500, b"A" * 10)])
+        with self.assertRaises(ValueError):
+            pcap.parse_pcap(path, server_port=500, protocol="sctp")
+
+
 if __name__ == "__main__":
     unittest.main()

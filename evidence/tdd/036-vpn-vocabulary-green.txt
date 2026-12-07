@@ -1,0 +1,8 @@
+cmd: PYTHONPATH=src python3 -m unittest tests.test_policy tests.test_matrix
+utc: 2026-12-07T11:03:56Z
+................................
+----------------------------------------------------------------------
+Ran 32 tests in 0.033s
+
+OK
+exit=0

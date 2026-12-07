@@ -1,0 +1,19 @@
+cmd: PYTHONPATH=src python3 -m unittest tests.test_pcap tests.test_capture
+utc: 2026-12-07T10:37:47Z
+................E..........
+======================================================================
+ERROR: test_udp_tls_fields_are_none (tests.test_pcap.UdpTests.test_udp_tls_fields_are_none)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/gavinj/pqc-interop-lab/tests/test_pcap.py", line 174, in test_udp_tls_fields_are_none
+    stats = pcap.parse_pcap(path, server_port=500, protocol="udp")
+  File "/home/gavinj/pqc-interop-lab/src/pqc_check/pcap.py", line 235, in parse_pcap
+    raise PcapError(f"{path}: no {protocol} packets for port "
+                    f"{server_port}")
+pqc_check.pcap.PcapError: /home/gavinj/.hermes/cache/scratch/tmpv7dv1_7b.pcap: no udp packets for port 500
+
+----------------------------------------------------------------------
+Ran 27 tests in 0.007s
+
+FAILED (errors=1)
+exit=1

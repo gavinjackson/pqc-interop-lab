@@ -1,0 +1,8 @@
+cmd: PYTHONPATH=src python3 -m unittest tests.test_pcap tests.test_capture
+utc: 2026-12-07T10:39:01Z
+...........................
+----------------------------------------------------------------------
+Ran 27 tests in 0.013s
+
+OK
+exit=0

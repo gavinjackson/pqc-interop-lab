@@ -1,0 +1,20 @@
+# vpn-wireguard spike 03: rosenpass with WRONG peer pqpk (PQ exchange cannot complete) - negative
+# date: 2026-12-07T09:58:51Z
+# a holds a bogus pqpk for b; expect: no PSK installed, wg handshake never completes, tunnel dead
+=== wg show wg0 dump (a side) after 10s ===
+4BYOrsB4AfydBDUp9FdpJ8Dgd7vE/ay1/d82g1zjzXg=	Gu/y/s6Ujw7YQxDubwGr/HrU6DLCy1J4G0tE2i5R3wQ=	10000	off
+=== tunnel ping (a -> b 10.10.0.2, expect failure) ===
+PING 10.10.0.2 (10.10.0.2) 56(84) bytes of data.
+From 10.10.0.1 icmp_seq=1 Destination Host Unreachable
+ping: sendmsg: Required key not available
+From 10.10.0.1 icmp_seq=2 Destination Host Unreachable
+ping: sendmsg: Required key not available
+
+--- 10.10.0.2 ping statistics ---
+2 packets transmitted, 0 received, +2 errors, 100% packet loss, time 1023ms
+
+=== wg show (a side, human) ===
+interface: wg0
+  public key: Gu/y/s6Ujw7YQxDubwGr/HrU6DLCy1J4G0tE2i5R3wQ=
+  private key: (hidden)
+  listening port: 10000
