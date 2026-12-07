@@ -1,0 +1,15 @@
+# vpn-wireguard spike 02: stock WireGuard only (no rosenpass) - classical baseline
+# date: 2026-12-07T09:57:03Z
+# wireguard-tools 1.0.20250521-1ubuntu1, kernel module on host
+# expect: handshake succeeds, tunnel works, preshared-key = (none) - NO PQ MECHANISM EXISTS
+=== wg show wg0 dump (a side) ===
+4BYOrsB4AfydBDUp9FdpJ8Dgd7vE/ay1/d82g1zjzXg=	Gu/y/s6Ujw7YQxDubwGr/HrU6DLCy1J4G0tE2i5R3wQ=	10000	off
+sGA//Kk6bW8aIl1DhH7losqVLldvRvYMfRJ/fLfX4F4=	(none)	172.20.0.5:10000	10.10.0.0/24	1796637424	348	404	off
+=== tunnel ping (a -> b 10.10.0.2) ===
+PING 10.10.0.2 (10.10.0.2) 56(84) bytes of data.
+64 bytes from 10.10.0.2: icmp_seq=1 ttl=64 time=0.103 ms
+64 bytes from 10.10.0.2: icmp_seq=2 ttl=64 time=0.108 ms
+
+--- 10.10.0.2 ping statistics ---
+2 packets transmitted, 2 received, 0% packet loss, time 1022ms
+rtt min/avg/max/mdev = 0.103/0.105/0.108/0.002 ms

@@ -1,0 +1,66 @@
+# vpn-ipsec spike 01: IKE_INTERMEDIATE + ML-KEM-768 (RFC 9370), positive case
+# date: 2026-12-07T09:24:30Z
+# images: ubuntu:26.04, strongSwan 6.0.4 (strongswan-swanctl/charon 6.0.4-1ubuntu3.2), ML-KEM via openssl plugin (OpenSSL 3.5.5)
+# topology: lab-spike-sswan-cl (initiator) -> lab-spike-sswan-gw (responder) on lab-spike-net
+# proposal both sides: aes256-sha256-x25519-ke1_mlkem768
+
+=== swanctl --initiate --child net (initiator) ===
+[IKE] initiating IKE_SA net[4] to 172.20.0.2
+[ENC] generating IKE_SA_INIT request 0 [ SA KE No N(NATD_S_IP) N(NATD_D_IP) N(FRAG_SUP) N(HASH_ALG) N(REDIR_SUP) N(IKE_INT_SUP) ]
+[NET] sending packet: from 172.20.0.3[500] to 172.20.0.2[500] (256 bytes)
+[NET] received packet: from 172.20.0.2[500] to 172.20.0.3[500] (289 bytes)
+[ENC] parsed IKE_SA_INIT response 0 [ SA KE No N(NATD_S_IP) N(NATD_D_IP) CERTREQ N(FRAG_SUP) N(HASH_ALG) N(CHDLESS_SUP) N(IKE_INT_SUP) N(MULT_AUTH) ]
+[CFG] selected proposal: IKE:AES_CBC_256/HMAC_SHA2_256_128/PRF_HMAC_SHA2_256/CURVE_25519/KE1_ML_KEM_768
+[IKE] received cert request for "C=AU, O=pqc-lab-spike, CN=spike-ca"
+[ENC] generating IKE_INTERMEDIATE request 1 [ KE ]
+[ENC] splitting IKE message (1264 bytes) into 2 fragments
+[ENC] generating IKE_INTERMEDIATE request 1 [ EF(1/2) ]
+[ENC] generating IKE_INTERMEDIATE request 1 [ EF(2/2) ]
+[NET] sending packet: from 172.20.0.3[4500] to 172.20.0.2[4500] (1236 bytes)
+[NET] sending packet: from 172.20.0.3[4500] to 172.20.0.2[4500] (100 bytes)
+[NET] received packet: from 172.20.0.2[4500] to 172.20.0.3[4500] (1168 bytes)
+[ENC] parsed IKE_INTERMEDIATE response 1 [ KE ]
+[IKE] sending cert request for "C=AU, O=pqc-lab-spike, CN=spike-ca"
+[IKE] authentication of 'cl.lab' (myself) with RSA_EMSA_PKCS1_SHA2_256 successful
+[IKE] sending end entity cert "C=AU, O=pqc-lab-spike, CN=cl.lab"
+[IKE] establishing CHILD_SA net{2}
+[ENC] generating IKE_AUTH request 2 [ IDi CERT N(INIT_CONTACT) CERTREQ IDr AUTH SA TSi TSr N(MOBIKE_SUP) N(NO_ADD_ADDR) N(MULT_AUTH) N(EAP_ONLY) N(MSG_ID_SYN_SUP) ]
+[ENC] splitting IKE message (1856 bytes) into 2 fragments
+[ENC] generating IKE_AUTH request 2 [ EF(1/2) ]
+[ENC] generating IKE_AUTH request 2 [ EF(2/2) ]
+[NET] sending packet: from 172.20.0.3[4500] to 172.20.0.2[4500] (1236 bytes)
+[NET] sending packet: from 172.20.0.3[4500] to 172.20.0.2[4500] (692 bytes)
+[NET] received packet: from 172.20.0.2[4500] to 172.20.0.3[4500] (1236 bytes)
+[ENC] parsed IKE_AUTH response 2 [ EF(1/2) ]
+[ENC] received fragment #1 of 2, waiting for complete IKE message
+[NET] received packet: from 172.20.0.2[4500] to 172.20.0.3[4500] (500 bytes)
+[ENC] parsed IKE_AUTH response 2 [ EF(2/2) ]
+[ENC] received fragment #2 of 2, reassembled fragmented IKE message (1664 bytes)
+[ENC] parsed IKE_AUTH response 2 [ IDr CERT AUTH SA TSi TSr N(MOBIKE_SUP) N(NO_ADD_ADDR) ]
+[IKE] received end entity cert "C=AU, O=pqc-lab-spike, CN=gw.lab"
+[CFG]   using certificate "C=AU, O=pqc-lab-spike, CN=gw.lab"
+[CFG]   using trusted ca certificate "C=AU, O=pqc-lab-spike, CN=spike-ca"
+[CFG]   reached self-signed root ca with a path length of 0
+[CFG] checking certificate status of "C=AU, O=pqc-lab-spike, CN=gw.lab"
+[CFG] certificate status is not available
+[IKE] authentication of 'gw.lab' with RSA_EMSA_PKCS1_SHA2_256 successful
+[IKE] peer supports MOBIKE
+[IKE] IKE_SA net[4] established between 172.20.0.3[cl.lab]...172.20.0.2[gw.lab]
+[IKE] scheduling rekeying in 14110s
+[IKE] maximum IKE_SA lifetime 15550s
+[CFG] selected proposal: ESP:AES_GCM_16_128/NO_EXT_SEQ
+[IKE] CHILD_SA net{2} established with SPIs c2cb45e0_i ce5b5461_o and TS 0.0.0.0/0 === 0.0.0.0/0
+initiate completed successfully
+
+=== swanctl --list-sas (initiator) ===
+net: #4, ESTABLISHED, IKEv2, 6a7024972a3619e2_i* 3e97253e264062b5_r
+  local  'cl.lab' @ 172.20.0.3[4500]
+  remote 'gw.lab' @ 172.20.0.2[4500]
+  AES_CBC-256/HMAC_SHA2_256_128/PRF_HMAC_SHA2_256/CURVE_25519/KE1_ML_KEM_768
+  established 0s ago, rekeying in 14110s
+  net: #2, reqid 1, INSTALLED, TUNNEL, ESP:AES_GCM_16-128
+    installed 0s ago, rekeying in 3301s, expires in 3960s
+    in  c2cb45e0,      0 bytes,     0 packets
+    out ce5b5461,      0 bytes,     0 packets
+    local  0.0.0.0/0
+    remote 0.0.0.0/0

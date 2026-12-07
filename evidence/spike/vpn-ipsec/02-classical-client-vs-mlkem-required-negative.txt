@@ -1,0 +1,14 @@
+# vpn-ipsec spike 02: negative case - classical-only client vs ML-KEM-required responder
+# date: 2026-12-07T09:24:48Z
+# client proposal: aes256-sha256-x25519 | responder proposal: aes256-sha256-x25519-ke1_mlkem768
+
+=== swanctl --initiate --child net (initiator) ===
+initiate failed: establishing CHILD_SA 'net' failed
+[IKE] initiating IKE_SA net[5] to 172.20.0.2
+[ENC] generating IKE_SA_INIT request 0 [ SA KE No N(NATD_S_IP) N(NATD_D_IP) N(FRAG_SUP) N(HASH_ALG) N(REDIR_SUP) ]
+[NET] sending packet: from 172.20.0.3[500] to 172.20.0.2[500] (240 bytes)
+[NET] received packet: from 172.20.0.2[500] to 172.20.0.3[500] (36 bytes)
+[ENC] parsed IKE_SA_INIT response 0 [ N(NO_PROP) ]
+[IKE] received NO_PROPOSAL_CHOSEN notify error
+
+=== swanctl --list-sas (initiator, post-failure) ===

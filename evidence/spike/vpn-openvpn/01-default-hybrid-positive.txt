@@ -1,0 +1,14 @@
+# vpn-openvpn spike 01: default TLS - hybrid group negotiated (positive)
+# date: 2026-12-07T09:50:48Z
+# openvpn 2.7.0 (OpenSSL 3.5.5) both ends, no group pinning
+=== client log evidence ===
+2026-12-07 09:50:51 us=462261 Control Channel: TLSv1.3, cipher TLSv1.3 TLS_AES_256_GCM_SHA384, peer certificate: 3072 bits RSA, signature: RSA-SHA256, peer signing digest/type: rsa_pss_rsae_sha256 RSASSA-PSS, key agreement: X25519MLKEM768
+2026-12-07 09:50:52 us=501448 Initialization Sequence Completed
+=== tunnel ping (client -> server 10.9.0.1) ===
+PING 10.9.0.1 (10.9.0.1) 56(84) bytes of data.
+64 bytes from 10.9.0.1: icmp_seq=1 ttl=64 time=0.117 ms
+64 bytes from 10.9.0.1: icmp_seq=2 ttl=64 time=0.080 ms
+
+--- 10.9.0.1 ping statistics ---
+2 packets transmitted, 2 received, 0% packet loss, time 1060ms
+rtt min/avg/max/mdev = 0.080/0.098/0.117/0.018 ms

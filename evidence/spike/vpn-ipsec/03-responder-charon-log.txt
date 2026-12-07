@@ -1,0 +1,30 @@
+# vpn-ipsec spike 03: responder-side charon log during positive case
+# date: 2026-12-07T09:25:17Z
+# gw charon log, filtered to IKE_INTERMEDIATE / proposal / ML-KEM evidence
+
+06[CFG] selected proposal: IKE:AES_CBC_256/HMAC_SHA2_256_128/PRF_HMAC_SHA2_256/CURVE_25519
+02[CFG] selected proposal: IKE:AES_CBC_256/HMAC_SHA2_256_128/PRF_HMAC_SHA2_256/CURVE_25519/KE1_ML_KEM_768
+08[ENC] parsed IKE_INTERMEDIATE request 1 [ EF(1/2) ]
+11[ENC] parsed IKE_INTERMEDIATE request 1 [ EF(2/2) ]
+11[ENC] parsed IKE_INTERMEDIATE request 1 [ KE ]
+11[ENC] generating IKE_INTERMEDIATE response 1 [ KE ]
+02[CFG] selected proposal: IKE:AES_CBC_256/HMAC_SHA2_256_128/PRF_HMAC_SHA2_256/CURVE_25519/KE1_ML_KEM_768
+04[ENC] parsed IKE_INTERMEDIATE request 1 [ EF(1/2) ]
+10[ENC] parsed IKE_INTERMEDIATE request 1 [ EF(2/2) ]
+10[ENC] parsed IKE_INTERMEDIATE request 1 [ KE ]
+10[ENC] generating IKE_INTERMEDIATE response 1 [ KE ]
+11[IKE] authentication of 'cl.lab' with RSA_EMSA_PKCS1_SHA2_256 successful
+11[IKE] authentication of 'gw.lab' (myself) with RSA_EMSA_PKCS1_SHA2_256 successful
+11[IKE] IKE_SA net[3] established between 172.20.0.2[gw.lab]...172.20.0.3[cl.lab]
+11[CFG] selected proposal: ESP:AES_GCM_16_128/NO_EXT_SEQ
+11[IKE] CHILD_SA net{1} established with SPIs c31bc7c0_i ce964f83_o and TS 0.0.0.0/0 === 0.0.0.0/0
+03[CFG] selected proposal: IKE:AES_CBC_256/HMAC_SHA2_256_128/PRF_HMAC_SHA2_256/CURVE_25519/KE1_ML_KEM_768
+02[ENC] parsed IKE_INTERMEDIATE request 1 [ EF(1/2) ]
+04[ENC] parsed IKE_INTERMEDIATE request 1 [ EF(2/2) ]
+04[ENC] parsed IKE_INTERMEDIATE request 1 [ KE ]
+04[ENC] generating IKE_INTERMEDIATE response 1 [ KE ]
+15[IKE] authentication of 'cl.lab' with RSA_EMSA_PKCS1_SHA2_256 successful
+15[IKE] authentication of 'gw.lab' (myself) with RSA_EMSA_PKCS1_SHA2_256 successful
+15[IKE] IKE_SA net[4] established between 172.20.0.2[gw.lab]...172.20.0.3[cl.lab]
+15[CFG] selected proposal: ESP:AES_GCM_16_128/NO_EXT_SEQ
+15[IKE] CHILD_SA net{2} established with SPIs ce5b5461_i c2cb45e0_o and TS 0.0.0.0/0 === 0.0.0.0/0
