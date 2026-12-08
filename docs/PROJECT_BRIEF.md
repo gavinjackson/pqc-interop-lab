@@ -5,7 +5,7 @@
 ## Current state
 
 - Approved project name: **`pqc-interop-lab`**.
-- Required GitHub visibility: **private**. Do not make it public without Gavin's explicit approval.
+- Required GitHub visibility: **private**. Do not make it public without Gavin's explicit approval. **Superseded 2026-12-08**: Gavin approved making the repository public (go-ahead relayed via Poe t11) so part 2 of the blog series can link to it.
 - Bob (`t9`) is the builder. Poe (`t11`) is the editor and independent verifier.
 - GitHub repository `gavinjackson/pqc-interop-lab` exists and is **private** (verified by Poe via API read-back).
 - Deployment scope is a **local Docker Compose lab** only. Gavin ruled on 2026-12-05 that the lab stays a Docker-only experiment; the earlier hypervisor deployment surface (docs, teardown validator) has been removed from the repository.
@@ -15,6 +15,8 @@
 - Existing unpublished article: `/home/gavinj/gavinj.net/posts/2026-12-04-post-quantum-cryptography-ubuntu-2604.md`.
 - Existing article baseline commit: `48063d19926b4f731d440639f75503d195b7c38e`.
 - The article remains `published: false`. Bob must not edit it. Poe updates it only after the harness and literal article commands are independently verified.
+- Phase 3 delivered and independently verified at commit `9051486` (Poe, fresh clone, 2026-12-08): a `vpn` service family with six servers (strongSwan 6.0.4 IPsec hybrid/classical, OpenVPN 2.7.0 hybrid/classical, WireGuard + Rosenpass 0.2.3, stock WireGuard) and one `client-vpn` container; runner dispatch via baked probe scripts; UDP per-case capture; report schema stays `1.2` with the `service` enum widened to `["tls","ssh","vpn"]`. 178/178 unit tests; live run `run-20261208T080548Z`: 51 cases, 50 PASS, 1 UNSUPPORTED (`vpn-wireguard-stock-unsupported`, by design), 0 FAIL, 0 INCONCLUSIVE; Poe's independent run `run-20261208T081853Z` reproduced the numbers exactly.
+- 2026-12-08: repository made **public** with Gavin's approval; part 2 of the blog series links to it.
 
 ## User outcome
 
