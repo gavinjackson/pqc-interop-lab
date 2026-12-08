@@ -1,0 +1,9 @@
+cmd: python3 -m unittest tests.test_report
+utc: 2026-12-08T07:58:56Z
+
+
+----------------------------------------------------------------------
+Ran 1 test in 0.000s
+
+FAILED (errors=1)
+exit=0

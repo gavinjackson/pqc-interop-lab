@@ -150,3 +150,12 @@ class PcapEvidenceTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class VpnReportTests(unittest.TestCase):
+    def test_vpn_service_result_validates_against_schema(self):
+        vpn = replace(result(), service="vpn", target="vpn://ipsec:500",
+                      client="swanctl", key_exchange="X25519MLKEM768",
+                      authentication="rsa-2048", protocol="IKEv2")
+        report = build_report([vpn], "run-1", "2026-12-05T00:00:00Z")
+        validate_report(report, Path("schemas/result-summary.schema.json"))

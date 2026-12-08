@@ -98,6 +98,38 @@ EOF
     echo "pki-init: generated ML-DSA-44/65/87 roots, pure chains and mixed-chain certificate"
 fi
 
+if [[ ! -f /pki/.vpn-complete ]]; then
+    # ---- VPN generation (Phase 3: strongSwan IPsec + OpenVPN) ------------
+    # VPN server certificate. gw.lab is the IKE identity used by the
+    # strongSwan gateways; the compose service names are SANs so the same
+    # certificate serves OpenVPN.
+    openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:3072 -out vpn-server.key 2>/dev/null
+    openssl req -new -key vpn-server.key -subj "/CN=gw.lab/O=pqc-interop-lab/C=AU" -out vpn-server.csr
+    cat > vpn-server.ext <<'EOF'
+subjectAltName=DNS:gw.lab,DNS:ipsec,DNS:ipsec-legacy,DNS:openvpn,DNS:openvpn-classical
+extendedKeyUsage=serverAuth
+keyUsage=digitalSignature,keyEncipherment
+EOF
+    openssl x509 -req -in vpn-server.csr -CA ca-rsa.crt -CAkey ca.key -CAcreateserial \
+        -days 825 -sha256 -extfile vpn-server.ext -out vpn-server.crt 2>/dev/null
+
+    # VPN client certificate (strongSwan initiator and OpenVPN client).
+    openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:3072 -out vpn-client.key 2>/dev/null
+    openssl req -new -key vpn-client.key -subj "/CN=cl.lab/O=pqc-interop-lab/C=AU" -out vpn-client.csr
+    cat > vpn-client.ext <<'EOF'
+subjectAltName=DNS:cl.lab,DNS:client-vpn
+extendedKeyUsage=serverAuth,clientAuth
+keyUsage=digitalSignature,keyEncipherment
+EOF
+    openssl x509 -req -in vpn-client.csr -CA ca-rsa.crt -CAkey ca.key -CAcreateserial \
+        -days 825 -sha256 -extfile vpn-client.ext -out vpn-client.crt 2>/dev/null
+
+    rm -f vpn-server.csr vpn-server.ext vpn-client.csr vpn-client.ext ca-rsa.srl
+    chmod 600 vpn-server.key vpn-client.key
+    touch /pki/.vpn-complete
+    echo "pki-init: generated VPN server and client certificates"
+fi
+
 # Protect private material; the volume is shared read-only with services.
 chmod 600 ca.key server.key lab_ed25519 ssh_host_ed25519_key ssh_host_rsa_key
 chmod 644 ca.crt server.crt lab_ed25519.pub authorized_keys

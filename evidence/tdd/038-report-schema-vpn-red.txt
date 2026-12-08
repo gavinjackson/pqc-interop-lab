@@ -1,0 +1,35 @@
+cmd: PYTHONPATH=src python3 -m unittest tests.test_report (attempt 3)
+utc: 2026-12-08T08:01:00Z
+............E
+======================================================================
+ERROR: test_vpn_service_result_validates_against_schema (tests.test_report.VpnReportTests.test_vpn_service_result_validates_against_schema)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/gavinj/pqc-interop-lab/src/pqc_check/report.py", line 111, in validate_report
+    jsonschema.Draft202012Validator(schema).validate(report)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^
+  File "/home/gavinj/.hermes/installs/82ec6a000aece6b9/environments/7547ea96cc8543989e698cfb84c46699/venv/lib/python3.14/site-packages/jsonschema/validators.py", line 450, in validate
+    raise error
+jsonschema.exceptions.ValidationError: 'vpn' is not one of ['tls', 'ssh']
+
+Failed validating 'enum' in schema['properties']['results']['items']['properties']['service']:
+    {'type': 'string', 'enum': ['tls', 'ssh']}
+
+On instance['results'][0]['service']:
+    'vpn'
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/gavinj/pqc-interop-lab/tests/test_report.py", line 161, in test_vpn_service_result_validates_against_schema
+    validate_report(report, Path("schemas/result-summary.schema.json"))
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/gavinj/pqc-interop-lab/src/pqc_check/report.py", line 113, in validate_report
+    raise ReportError(f"report failed schema validation: {error.message}") from error
+pqc_check.report.ReportError: report failed schema validation: 'vpn' is not one of ['tls', 'ssh']
+
+----------------------------------------------------------------------
+Ran 13 tests in 0.319s
+
+FAILED (errors=1)
+exit=1

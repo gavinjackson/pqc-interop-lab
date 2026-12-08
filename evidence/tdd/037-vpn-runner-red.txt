@@ -1,0 +1,108 @@
+cmd: python3 -m unittest tests.test_runner -v
+utc: 2026-12-08T07:39:51Z
+..................EEEEEEFEFE
+======================================================================
+ERROR: test_openvpn_command_omits_groups_by_default (tests.test_runner.VpnProbeCommandTests.test_openvpn_command_omits_groups_by_default)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/gavinj/pqc-interop-lab/tests/test_runner.py", line 198, in test_openvpn_command_omits_groups_by_default
+    build_probe_command(case, "run-x"))
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^
+  File "/home/gavinj/pqc-interop-lab/src/pqc_check/runner.py", line 149, in build_probe_command
+    raise ValueError(f"no probe builder for tool {case.client_tool}")
+ValueError: no probe builder for tool openvpn
+
+======================================================================
+ERROR: test_openvpn_command_passes_tls_groups (tests.test_runner.VpnProbeCommandTests.test_openvpn_command_passes_tls_groups)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/gavinj/pqc-interop-lab/tests/test_runner.py", line 205, in test_openvpn_command_passes_tls_groups
+    build_probe_command(case, "run-x"))
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^
+  File "/home/gavinj/pqc-interop-lab/src/pqc_check/runner.py", line 149, in build_probe_command
+    raise ValueError(f"no probe builder for tool {case.client_tool}")
+ValueError: no probe builder for tool openvpn
+
+======================================================================
+ERROR: test_rosenpass_default_scenario (tests.test_runner.VpnProbeCommandTests.test_rosenpass_default_scenario)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/gavinj/pqc-interop-lab/tests/test_runner.py", line 211, in test_rosenpass_default_scenario
+    build_probe_command(case, "run-x"))
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^
+  File "/home/gavinj/pqc-interop-lab/src/pqc_check/runner.py", line 149, in build_probe_command
+    raise ValueError(f"no probe builder for tool {case.client_tool}")
+ValueError: no probe builder for tool rosenpass
+
+======================================================================
+ERROR: test_rosenpass_scenario_option (tests.test_runner.VpnProbeCommandTests.test_rosenpass_scenario_option)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/gavinj/pqc-interop-lab/tests/test_runner.py", line 218, in test_rosenpass_scenario_option
+    build_probe_command(case, "run-x"))
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^
+  File "/home/gavinj/pqc-interop-lab/src/pqc_check/runner.py", line 149, in build_probe_command
+    raise ValueError(f"no probe builder for tool {case.client_tool}")
+ValueError: no probe builder for tool rosenpass
+
+======================================================================
+ERROR: test_swanctl_command_passes_server_and_proposal (tests.test_runner.VpnProbeCommandTests.test_swanctl_command_passes_server_and_proposal)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/gavinj/pqc-interop-lab/tests/test_runner.py", line 192, in test_swanctl_command_passes_server_and_proposal
+    build_probe_command(case, "run-x"))
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^
+  File "/home/gavinj/pqc-interop-lab/src/pqc_check/runner.py", line 149, in build_probe_command
+    raise ValueError(f"no probe builder for tool {case.client_tool}")
+ValueError: no probe builder for tool swanctl
+
+======================================================================
+ERROR: test_vpn_cases_capture_udp (tests.test_runner.VpnProbeCommandTests.test_vpn_cases_capture_udp)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/gavinj/pqc-interop-lab/tests/test_runner.py", line 238, in test_vpn_cases_capture_udp
+    from pqc_check.runner import _capture_protocol
+ImportError: cannot import name '_capture_protocol' from 'pqc_check.runner' (/home/gavinj/pqc-interop-lab/src/pqc_check/runner.py)
+
+======================================================================
+ERROR: test_vpn_target_uses_vpn_scheme (tests.test_runner.VpnProbeCommandTests.test_vpn_target_uses_vpn_scheme)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/gavinj/pqc-interop-lab/tests/test_runner.py", line 243, in test_vpn_target_uses_vpn_scheme
+    from pqc_check.runner import _target
+ImportError: cannot import name '_target' from 'pqc_check.runner' (/home/gavinj/pqc-interop-lab/src/pqc_check/runner.py)
+
+======================================================================
+ERROR: test_wg_stock_command (tests.test_runner.VpnProbeCommandTests.test_wg_stock_command)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/gavinj/pqc-interop-lab/tests/test_runner.py", line 224, in test_wg_stock_command
+    build_probe_command(case, "run-x"))
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^
+  File "/home/gavinj/pqc-interop-lab/src/pqc_check/runner.py", line 149, in build_probe_command
+    raise ValueError(f"no probe builder for tool {case.client_tool}")
+ValueError: no probe builder for tool wg
+
+======================================================================
+FAIL: test_vpn_client_image_and_version_commands (tests.test_runner.VpnProbeCommandTests.test_vpn_client_image_and_version_commands)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/gavinj/pqc-interop-lab/tests/test_runner.py", line 233, in test_vpn_client_image_and_version_commands
+    self.assertIn("vpn", CLIENT_IMAGES)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'vpn' not found in {'u2604': 'ubuntu:26.04', 'u2204': 'ubuntu:22.04', 'u2604go': 'ubuntu:26.04 (golang-1.26-go)'}
+
+======================================================================
+FAIL: test_vpn_tools_have_parsers (tests.test_runner.VpnProbeCommandTests.test_vpn_tools_have_parsers)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/gavinj/pqc-interop-lab/tests/test_runner.py", line 229, in test_vpn_tools_have_parsers
+    self.assertIn(tool, _PARSERS)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+AssertionError: 'swanctl' not found in {'openssl': <function parse_s_client at 0x719582f48510>, 'curl': <function parse_curl_verbose at 0x719582f48670>, 'ssh': <function parse_ssh_verbose at 0x719582f487d0>, 'go': <function parse_go_probe at 0x719582f48a90>}
+
+----------------------------------------------------------------------
+Ran 28 tests in 0.016s
+
+FAILED (failures=2, errors=8)
+exit=1

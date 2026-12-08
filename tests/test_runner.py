@@ -170,3 +170,77 @@ class ResumeCommandTests(unittest.TestCase):
         command = build_probe_command(_case(), "run-20261205T000000Z")
         self.assertEqual(1, command.count("openssl s_client"))
         self.assertNotIn("-sess_out", command)
+
+
+class VpnProbeCommandTests(unittest.TestCase):
+    """Phase 3: VPN cases dispatch to the probe scripts baked into
+    lab-client-vpn; capture is UDP; the target scheme is vpn://."""
+
+    def _vpn_case(self, tool, **overrides):
+        fields = dict(case_id="vpn-x", service="vpn", client="vpn",
+                      client_tool=tool, server="ipsec", host="ipsec",
+                      port=500, policy="vpn-hybrid-required", options={})
+        fields.update(overrides)
+        return _case(**fields)
+
+    def test_swanctl_command_passes_server_and_proposal(self):
+        case = self._vpn_case(
+            "swanctl",
+            options={"ike_proposal": "aes256-sha256-x25519-ke1_mlkem768"})
+        self.assertEqual(
+            "probe-swanctl.sh ipsec aes256-sha256-x25519-ke1_mlkem768",
+            build_probe_command(case, "run-x"))
+
+    def test_openvpn_command_omits_groups_by_default(self):
+        case = self._vpn_case("openvpn", host="openvpn", server="openvpn",
+                              port=1194)
+        self.assertEqual("probe-openvpn.sh openvpn",
+                         build_probe_command(case, "run-x"))
+
+    def test_openvpn_command_passes_tls_groups(self):
+        case = self._vpn_case("openvpn", host="openvpn-classical",
+                              server="openvpn-classical", port=1194,
+                              options={"tls_groups": "X25519"})
+        self.assertEqual("probe-openvpn.sh openvpn-classical X25519",
+                         build_probe_command(case, "run-x"))
+
+    def test_rosenpass_default_scenario(self):
+        case = self._vpn_case("rosenpass", host="wireguard",
+                              server="wireguard", port=10000)
+        self.assertEqual("probe-rosenpass.sh wireguard",
+                         build_probe_command(case, "run-x"))
+
+    def test_rosenpass_scenario_option(self):
+        case = self._vpn_case("rosenpass", host="wireguard",
+                              server="wireguard", port=10000,
+                              options={"scenario": "no_handshake"})
+        self.assertEqual("probe-rosenpass.sh wireguard no_handshake",
+                         build_probe_command(case, "run-x"))
+
+    def test_wg_stock_command(self):
+        case = self._vpn_case("wg", host="wireguard-stock",
+                              server="wireguard-stock", port=10000)
+        self.assertEqual("probe-wg-stock.sh wireguard-stock",
+                         build_probe_command(case, "run-x"))
+
+    def test_vpn_tools_have_parsers(self):
+        from pqc_check.runner import _PARSERS
+        for tool in ("swanctl", "openvpn", "rosenpass", "wg"):
+            self.assertIn(tool, _PARSERS)
+
+    def test_vpn_client_image_and_version_commands(self):
+        from pqc_check.runner import CLIENT_IMAGES, _VERSION_COMMANDS
+        self.assertIn("vpn", CLIENT_IMAGES)
+        for tool in ("swanctl", "openvpn", "rosenpass", "wg"):
+            self.assertIn(tool, _VERSION_COMMANDS)
+
+    def test_vpn_cases_capture_udp(self):
+        from pqc_check.runner import _capture_protocol
+        self.assertEqual("udp", _capture_protocol(self._vpn_case("wg")))
+        self.assertEqual("tcp", _capture_protocol(_case()))
+
+    def test_vpn_target_uses_vpn_scheme(self):
+        from pqc_check.runner import _target
+        self.assertEqual("vpn://ipsec:500",
+                         _target(self._vpn_case("swanctl")))
+        self.assertEqual("https://nginx:9443", _target(_case()))

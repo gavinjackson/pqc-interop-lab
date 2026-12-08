@@ -25,8 +25,12 @@ from .policy import load_policy
 from .probes import (
     parse_curl_verbose,
     parse_go_probe,
+    parse_openvpn_log,
+    parse_rosenpass,
     parse_s_client,
     parse_ssh_verbose,
+    parse_swanctl,
+    parse_wg_stock,
 )
 from .report import CaseResult
 
@@ -34,6 +38,7 @@ CLIENT_IMAGES = {
     "u2604": "ubuntu:26.04",
     "u2204": "ubuntu:22.04",
     "u2604go": "ubuntu:26.04 (golang-1.26-go)",
+    "vpn": "ubuntu:26.04 (strongSwan/OpenVPN/WireGuard/rosenpass)",
 }
 PROBE_TIMEOUT_SECONDS = 30
 
@@ -42,6 +47,10 @@ _VERSION_COMMANDS = {
     "curl": "curl --version | head -n1",
     "ssh": "ssh -V 2>&1",
     "go": "pqc-probe -version",
+    "swanctl": "swanctl --version 2>&1 | grep strongSwan",
+    "openvpn": "openvpn --version | head -n1",
+    "rosenpass": "rosenpass --version 2>&1 | head -n1",
+    "wg": "wg --version",
 }
 
 
@@ -146,6 +155,25 @@ def build_probe_command(case: MatrixCase, run_id: str) -> str:
             args += ["-curves", groups]
         return f"{' '.join(args)} 2>&1; echo \"exit=$?\""
 
+    if case.client_tool == "swanctl":
+        proposal = case.options.get("ike_proposal")
+        if not proposal:
+            raise ValueError(f"{case.case_id}: swanctl needs options.ike_proposal")
+        return f"probe-swanctl.sh {case.host} {proposal}"
+
+    if case.client_tool == "openvpn":
+        groups = case.options.get("tls_groups")
+        suffix = f" {groups}" if groups else ""
+        return f"probe-openvpn.sh {case.host}{suffix}"
+
+    if case.client_tool == "rosenpass":
+        scenario = case.options.get("scenario")
+        suffix = f" {scenario}" if scenario else ""
+        return f"probe-rosenpass.sh {case.host}{suffix}"
+
+    if case.client_tool == "wg":
+        return f"probe-wg-stock.sh {case.host}"
+
     raise ValueError(f"no probe builder for tool {case.client_tool}")
 
 
@@ -154,6 +182,10 @@ _PARSERS = {
     "curl": parse_curl_verbose,
     "ssh": parse_ssh_verbose,
     "go": parse_go_probe,
+    "swanctl": parse_swanctl,
+    "openvpn": parse_openvpn_log,
+    "rosenpass": parse_rosenpass,
+    "wg": parse_wg_stock,
 }
 
 _EXIT_LINE = re.compile(r"^exit=(\d+)\s*$", re.MULTILINE)
@@ -207,6 +239,14 @@ def parse_case_pcap(pcap_path: Path, service: str, port: int) -> dict | None:
     return stats.as_dict()
 
 
+def _capture_protocol(case: MatrixCase) -> str:
+    """VPN probes speak UDP between peers; TLS/SSH probes are TCP."""
+    return "udp" if case.service == "vpn" else "tcp"
+
+def _target(case: MatrixCase) -> str:
+    scheme = {"tls": "https", "ssh": "ssh"}.get(case.service, case.service)
+    return f"{scheme}://{case.host}:{case.port}"
+
 def run_matrix(matrix_path: Path, policies_dir: Path, reports_dir: Path,
                run_id: str, capture_enabled: bool = True) -> Path:
     """Execute every case in the matrix and write a report bundle."""
@@ -258,8 +298,7 @@ def _run_case(case: MatrixCase, policies_dir: Path, raw_dir: Path,
               run_id: str, capture_enabled: bool = True) -> CaseResult:
     policy = load_policy(Path(policies_dir) / f"{case.policy}.json")
     command = build_probe_command(case, run_id)
-    scheme = "https" if case.service == "tls" else "ssh"
-    target = f"{scheme}://{case.host}:{case.port}"
+    target = _target(case)
     client_label = f"{case.client_tool} ({case.client})"
     evidence_sources = [f"raw/{case.case_id}.log", f"raw/{case.case_id}.meta.json"]
 
@@ -270,7 +309,8 @@ def _run_case(case: MatrixCase, policies_dir: Path, raw_dir: Path,
     if capture_enabled:
         try:
             capture.start(cap_name, f"lab-client-{case.client}", raw_dir,
-                          pcap_file.name, case.port)
+                          pcap_file.name, case.port,
+                          protocol=_capture_protocol(case))
         except capture.CaptureError as error:
             # A capture failure never changes a verdict; it just means
             # this case has no pcap evidence.

@@ -118,3 +118,154 @@ services:
     networks:
       - lab
     command: ["sleep", "infinity"]
+
+  # ---- Phase 3: VPN services -------------------------------------------
+  # strongSwan IKEv2 gateways. VARIANT picks the IKE proposal set.
+  ipsec:
+    build:
+      context: ./vpn-server-ipsec
+    container_name: lab-ipsec
+    depends_on:
+      pki-init:
+        condition: service_completed_successfully
+    environment:
+      VARIANT: hybrid
+    volumes:
+      - pki:/pki:ro
+    networks:
+      - lab
+    cap_add:
+      - NET_ADMIN
+    healthcheck:
+      test: ["CMD", "swanctl", "--list-conns"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  ipsec-legacy:
+    build:
+      context: ./vpn-server-ipsec
+    container_name: lab-ipsec-legacy
+    depends_on:
+      pki-init:
+        condition: service_completed_successfully
+    environment:
+      VARIANT: classical
+    volumes:
+      - pki:/pki:ro
+    networks:
+      - lab
+    cap_add:
+      - NET_ADMIN
+    healthcheck:
+      test: ["CMD", "swanctl", "--list-conns"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  # OpenVPN 2.7 servers. VARIANT picks the OPENSSL_CONF group pinning.
+  openvpn:
+    build:
+      context: ./vpn-server-openvpn
+    container_name: lab-openvpn
+    depends_on:
+      pki-init:
+        condition: service_completed_successfully
+    environment:
+      VARIANT: hybrid
+    volumes:
+      - pki:/pki:ro
+    networks:
+      - lab
+    cap_add:
+      - NET_ADMIN
+    devices:
+      - /dev/net/tun:/dev/net/tun
+    healthcheck:
+      test: ["CMD", "pgrep", "-x", "openvpn"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  openvpn-classical:
+    build:
+      context: ./vpn-server-openvpn
+    container_name: lab-openvpn-classical
+    depends_on:
+      pki-init:
+        condition: service_completed_successfully
+    environment:
+      VARIANT: classical
+    volumes:
+      - pki:/pki:ro
+    networks:
+      - lab
+    cap_add:
+      - NET_ADMIN
+    devices:
+      - /dev/net/tun:/dev/net/tun
+    healthcheck:
+      test: ["CMD", "pgrep", "-x", "openvpn"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  # WireGuard servers. VARIANT=pq wraps wg in rosenpass; stock is plain wg.
+  wireguard:
+    build:
+      context: .
+      dockerfile: vpn-server-wireguard/Dockerfile
+    container_name: lab-wireguard
+    depends_on:
+      pki-init:
+        condition: service_completed_successfully
+    environment:
+      VARIANT: pq
+    networks:
+      - lab
+    cap_add:
+      - NET_ADMIN
+    healthcheck:
+      test: ["CMD", "ip", "link", "show", "wg0"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  wireguard-stock:
+    build:
+      context: .
+      dockerfile: vpn-server-wireguard/Dockerfile
+    container_name: lab-wireguard-stock
+    depends_on:
+      pki-init:
+        condition: service_completed_successfully
+    environment:
+      VARIANT: stock
+    networks:
+      - lab
+    cap_add:
+      - NET_ADMIN
+    healthcheck:
+      test: ["CMD", "ip", "link", "show", "wg0"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  # VPN client. The matrix runner docker-execs the probe-* scripts here.
+  client-vpn:
+    build:
+      context: .
+      dockerfile: vpn-client/Dockerfile
+    container_name: lab-client-vpn
+    depends_on:
+      pki-init:
+        condition: service_completed_successfully
+    volumes:
+      - pki:/pki:ro
+    networks:
+      - lab
+    cap_add:
+      - NET_ADMIN
+    devices:
+      - /dev/net/tun:/dev/net/tun
+    command: ["sleep", "infinity"]

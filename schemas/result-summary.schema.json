@@ -36,7 +36,7 @@
         "properties": {
           "case_id": { "type": "string" },
           "target": { "type": "string" },
-          "service": { "type": "string", "enum": ["tls", "ssh"] },
+          "service": { "type": "string", "enum": ["tls", "ssh", "vpn"] },
           "client": { "type": "string" },
           "client_version": { "type": "string" },
           "policy": { "type": "string" },
